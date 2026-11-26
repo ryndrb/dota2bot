@@ -349,7 +349,7 @@ function X.ConsiderSplitShot()
 		end
 	end
 
-	if J.IsValid(botTarget) then
+	if J.IsValid(botTarget) and not J.IsLaning(bot) then
 		local nLocationAoE_heroes = bot:FindAoELocation(true, true, bot:GetLocation(), 0, nCastRange, 0, 0)
 		local nLocationAoE_creeps = bot:FindAoELocation(true, false, bot:GetLocation(), 0, nCastRange, 0, 0)
 		if (nLocationAoE_heroes.count + nLocationAoE_creeps.count) >= 2 then
