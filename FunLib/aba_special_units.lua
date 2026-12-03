@@ -183,6 +183,21 @@ function X.GetDesire(hUnit)
                     end
                 end
 
+                if string.find(sUnitName, 'roshans_banner') then
+                    local nInRangeAlly_ = J.GetAlliesNearLoc(unit:GetLocation(), 1200)
+                    local nInRangeEnemy_ = J.GetEnemiesNearLoc(unit:GetLocation(), 1200)
+                    local nDamage = J.GetTotalEstimatedDamageToTarget(nInRangeEnemy_, bot, 8.0)
+                    if (J.IsInRange(bot, unit, botAttackRange + 400) and nDamage > botHealth and #nInRangeAlly_ >= #nInRangeEnemy_)
+                    or (J.IsInRange(bot, unit, 1600) and #nInRangeEnemy_ == 0)
+                    then
+                        return BOT_MODE_DESIRE_ABSOLUTE
+                    end
+
+                    if J.IsInRange(bot, unit, botAttackRange + 200) and (not bot:WasRecentlyDamagedByAnyHero(5.0) or bot:IsAttackImmune()) then
+                        return BOT_MODE_DESIRE_ABSOLUTE
+                    end
+                end
+
                 if string.find(sUnitName, 'juggernaut_healing_ward')
                 or string.find(sUnitName, 'invoker_forged_spirit')
                 or string.find(sUnitName, 'venomancer_plague_ward')
@@ -318,7 +333,7 @@ function X.GetDesire(hUnit)
                     and not bot:WasRecentlyDamagedByTower(5.0)
                     then
                         local fTime = 6.0
-                        local damage = bot:GetEstimatedDamageToTarget(true, unit, fTime, DAMAGE_TYPE_PHYSICAL) > (nUnitHealth + nUnitHealthRegen * 6.0)
+                        local damage = bot:GetEstimatedDamageToTarget(true, unit, fTime, DAMAGE_TYPE_PHYSICAL) / (nUnitHealth + nUnitHealthRegen * fTime)
 
                         if J.IsInRange(bot, unit, botAttackRange) and not J.IsInRange(bot, unit, nUnitAttackRange) and damage > 0.3 then
                             return BOT_MODE_DESIRE_ABSOLUTE
@@ -331,6 +346,17 @@ function X.GetDesire(hUnit)
                                 return BOT_MODE_DESIRE_ABSOLUTE
                             end
                         end
+                    end
+                end
+
+                if string.find(sUnitName, 'npc_dota_techies_land_mine') and botAttackRange > 500 then
+                    if  J.IsInRange(bot, unit, botAttackRange + 300)
+                    and not J.IsInRange(bot, unit, 550)
+                    and not J.IsRetreating(bot)
+                    and not bot:WasRecentlyDamagedByAnyHero(5.0)
+                    and bOutsideTowerRange
+                    then
+                        return BOT_MODE_DESIRE_VERYHIGH
                     end
                 end
             end

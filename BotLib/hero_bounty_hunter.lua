@@ -121,16 +121,16 @@ local HeroBuild = {
 			
 				"item_bottle",
 				"item_magic_wand",
-				"item_phase_boots",
 				"item_wraith_band",
+				"item_phase_boots",
 				"item_phylactery",
 				"item_orchid",
 				"item_ultimate_scepter",
 				"item_black_king_bar",--
 				"item_sheepstick",--
 				"item_aghanims_shard",
+				"item_caduceus",--
 				"item_bloodthorn",--
-				"item_angels_demise",--
 				"item_assault",--
 				"item_ultimate_scepter_2",
 				"item_moon_shard",
@@ -165,8 +165,8 @@ local HeroBuild = {
 				"item_slippers",
 			
 				"item_magic_wand",
-				"item_phase_boots",
 				"item_wraith_band",
+				"item_phase_boots",
 				"item_phylactery",
 				"item_rod_of_atos",
 				sUtilityItem,--
@@ -174,7 +174,7 @@ local HeroBuild = {
 				"item_aghanims_shard",
 				"item_assault",--
 				"item_gungir",--
-				"item_angels_demise",--
+				"item_caduceus",--
 				"item_ultimate_scepter_2",
 				"item_moon_shard",
 				"item_travel_boots_2",--
@@ -212,12 +212,12 @@ local HeroBuild = {
 				"item_spirit_vessel",
 				"item_ancient_janggo",
 				"item_solar_crest",--
-				"item_boots_of_bearing",--
+				"item_caduceus",--
 				"item_aghanims_shard",
+				"item_boots_of_bearing",--
 				"item_cyclone",
 				"item_sheepstick",--
 				"item_wind_waker",--
-				"item_angels_demise",--
 				"item_nullifier",--
 				"item_ultimate_scepter_2",
 				"item_moon_shard",
@@ -255,12 +255,12 @@ local HeroBuild = {
 				"item_spirit_vessel",
 				"item_mekansm",
 				"item_solar_crest",--
-				"item_guardian_greaves",--
+				"item_caduceus",--
 				"item_aghanims_shard",
+				"item_guardian_greaves",--
 				"item_cyclone",
 				"item_sheepstick",--
 				"item_wind_waker",--
-				"item_angels_demise",--
 				"item_nullifier",--
 				"item_ultimate_scepter_2",
 				"item_moon_shard",

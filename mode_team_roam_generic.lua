@@ -289,6 +289,12 @@ function GetDesireRaw()
 	-- 	return nDesire
 	-- end
 
+	nDesire = TryPickupGreaterHornOfBattle()
+	if nDesire > 0
+	then
+		return nDesire
+	end
+
 	-- Pickup Roshan Dropped Items
 	nDesire = TryPickupRefresherShard()
 	if nDesire > 0
@@ -1346,7 +1352,7 @@ function X.WeakestUnitCanBeAttacked(bHero, bEnemy, nRadius, bot)
 		and not u:HasModifier('modifier_item_blade_mail_reflect')
 		and not u:HasModifier('modifier_item_aeon_disk_buff')
 		then
-			local uScore = u:GetActualIncomingDamage((bot:GetAttackDamage() / bot:GetSecondsPerAttack()) * 5.0, DAMAGE_TYPE_PHYSICAL) / (u:GetHealth() + u:GetHealthRegen() * 5.0)
+			local uScore = (u:GetActualIncomingDamage(bot:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL) * bot:GetSecondsPerAttack() * 5.0) / (u:GetHealth() + u:GetHealthRegen() * 5.0)
 			if uScore > weakestScore then
 				weakest = u;
 				weakestScore = uScore;
@@ -2030,6 +2036,7 @@ function X.ShouldHarass()
 		or (bot:HasModifier('modifier_snapfire_magma_burn_slow'))
 		or (bot:HasModifier('modifier_techies_sticky_bomb_slow'))
 		or (bot:HasModifier('modifier_techies_land_mine_burn'))
+		or (J.IsLaning(bot) and J.IsValidHero(bot:GetAttackTarget()))
 		or bot:GetCurrentMovementSpeed() <= 250
 		then
 			return false, nil
@@ -2175,6 +2182,12 @@ end
 
 -- Pickup Refresher Shard
 function TryPickupRefresherShard()
+	if J.IsMeepoClone(bot)
+	or bot:HasModifier('modifier_arc_warden_tempest_double')
+	then
+		return BOT_MODE_DESIRE_NONE
+	end
+
 	if DotaTime() >= DroppedShardTime + 2.0
 	then
 		local mostCDHero = J.GetMostUltimateCDUnit()
@@ -2213,6 +2226,13 @@ end
 
 -- Pickup Cheese
 function TryPickupCheese()
+	if J.IsMeepoClone(bot)
+	or bot:HasModifier('modifier_arc_warden_tempest_double')
+	then
+		PickedItem = nil
+		return BOT_MODE_DESIRE_NONE
+	end
+
 	if DotaTime() >= DroppedCheeseTime + 2.0
 	then
 		local pos = J.GetPosition(bot)
@@ -2248,8 +2268,65 @@ function TryPickupCheese()
 	return BOT_ACTION_DESIRE_NONE
 end
 
+function TryPickupGreaterHornOfBattle()
+	if J.IsMeepoClone(bot)
+	or bot:HasModifier('modifier_arc_warden_tempest_double')
+	then
+		PickedItem = nil
+		return BOT_MODE_DESIRE_NONE
+	end
+
+	local horn = nil
+	local tDroppedItems = GetDroppedItemList()
+	for _, drop in pairs(tDroppedItems) do
+		if drop and drop.item:GetName() == 'item_horn_of_battle_greater' then
+			horn = drop
+			break
+		end
+	end
+
+	if horn ~= nil then
+		local hornPicker = nil
+		local hornPickerDist = 999999
+		for i = 1, 5 do
+			local member = GetTeamMember(i)
+			if J.IsValidHero(member) and J.Item.GetEmptyInventoryAmount(member) > 0 then
+				local memberPos = J.GetPosition(member)
+				local memberDist = GetUnitToLocationDistance(member, horn.location)
+
+				if 	   memberPos == 1 then memberDist = memberDist * 1.3
+				elseif memberPos == 2 then memberDist = memberDist * 1.2
+				elseif memberPos == 3 then memberDist = memberDist * 1.0
+				elseif memberPos == 4 then memberDist = memberDist * 0.7
+				elseif memberPos == 5 then memberDist = memberDist * 0.5
+				end
+
+				if memberDist < hornPickerDist then
+					hornPicker = member
+					hornPickerDist = memberDist
+				end
+			end
+		end
+
+		if hornPicker == bot then
+			PickedItem = horn
+			return BOT_MODE_DESIRE_VERYHIGH + 0.01
+		end
+	else
+		PickedItem = nil
+	end
+
+	return BOT_MODE_DESIRE_NONE
+end
+
 -- Swap Items for Cheese
 function TrySwapInvItemForCheese()
+	if J.IsMeepoClone(bot)
+	or bot:HasModifier('modifier_arc_warden_tempest_double')
+	then
+		return BOT_MODE_DESIRE_NONE
+	end
+
 	if 	DotaTime() >= SwappedCheeseTime + 2.0
 	and bot:GetActiveMode() ~= BOT_MODE_WARD 
 	then
@@ -2271,6 +2348,13 @@ end
 
 -- Swap Items for Refresher Shard
 function TrySwapInvItemForRefresherShard()
+	if J.IsMeepoClone(bot)
+	or bot:HasModifier('modifier_arc_warden_tempest_double')
+	then
+		PickedItem = nil
+		return BOT_MODE_DESIRE_NONE
+	end
+
 	if 	DotaTime() >= SwappedRefresherShardTime + 2.0
 	and bot:GetActiveMode() ~= BOT_MODE_WARD 
 	then

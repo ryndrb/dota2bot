@@ -75,12 +75,13 @@ local HeroBuild = {
 				"item_tranquil_boots",
 				"item_magic_wand",
 				"item_ancient_janggo",
-				"item_vladmir",--
+				"item_vladmir",
 				"item_glimmer_cape",--
 				"item_boots_of_bearing",--
 				"item_aghanims_shard",
 				"item_solar_crest",--
 				"item_assault",--
+                "item_ristuls_devotion",--
                 "item_sheepstick",--
 				"item_ultimate_scepter_2",
 				"item_moon_shard",
@@ -113,12 +114,13 @@ local HeroBuild = {
 				"item_arcane_boots",
 				"item_magic_wand",
 				"item_mekansm",
-				"item_vladmir",--
+				"item_vladmir",
 				"item_glimmer_cape",--
 				"item_guardian_greaves",--
 				"item_aghanims_shard",
 				"item_solar_crest",--
 				"item_assault",--
+                "item_ristuls_devotion",--
                 "item_sheepstick",--
 				"item_ultimate_scepter_2",
 				"item_moon_shard",
@@ -237,10 +239,10 @@ function X.SkillsComplement()
         return
     end
 
-    ZealotDesire, ZealotTarget = X.ConsiderZealot()
+    ZealotDesire = X.ConsiderZealot()
     if ZealotDesire > 0 then
         J.SetQueuePtToINT(bot, false)
-        bot:ActionQueue_UseAbilityOnEntity(Zealot, ZealotTarget)
+        bot:ActionQueue_UseAbility(Zealot)
         return
     end
 
@@ -356,6 +358,24 @@ function X.ConsiderPenitence()
     return BOT_ACTION_DESIRE_NONE, nil
 end
 
+local nGoodCreep = {
+    ['npc_dota_neutral_alpha_wolf'] = true,
+    ['npc_dota_neutral_centaur_khan'] = true,
+    ['npc_dota_neutral_polar_furbolg_ursa_warrior'] = true,
+    ['npc_dota_neutral_dark_troll_warlord'] = true,
+    ['npc_dota_neutral_satyr_hellcaller'] = true,
+    ['npc_dota_neutral_enraged_wildkin'] = true,
+    ['npc_dota_neutral_warpine_raider'] = true,
+    ['npc_dota_neutral_satyr_soulstealer'] = true,
+    ['npc_dota_neutral_ogre_mauler'] = true,
+    ['npc_dota_neutral_ogre_magi'] = true,
+    ['npc_dota_neutral_mud_golem'] = true,
+    ['npc_dota_neutral_grown_frog'] = true,
+    ['npc_dota_neutral_grown_frog_mage'] = true,
+    ['npc_dota_neutral_odobenus_footman'] = true,
+    ['npc_dota_neutral_eimermole_foreman'] = true,
+    ['npc_dota_neutral_odobenus_frostmage'] = true,
+}
 function X.ConsiderHolyPersuasion()
 	if not J.CanCastAbility(HolyPersuasion) then
 		return BOT_ACTION_DESIRE_NONE, nil
@@ -382,22 +402,6 @@ function X.ConsiderHolyPersuasion()
             end
         end
     end
-
-    local nGoodCreep = {
-        ['npc_dota_neutral_alpha_wolf'] = true,
-        ['npc_dota_neutral_centaur_khan'] = true,
-        ['npc_dota_neutral_polar_furbolg_ursa_warrior'] = true,
-        ['npc_dota_neutral_dark_troll_warlord'] = true,
-        ['npc_dota_neutral_satyr_hellcaller'] = true,
-        ['npc_dota_neutral_enraged_wildkin'] = true,
-        ['npc_dota_neutral_warpine_raider'] = true,
-        ['npc_dota_neutral_satyr_soulstealer'] = true,
-        ['npc_dota_neutral_ogre_mauler'] = true,
-        ['npc_dota_neutral_ogre_magi'] = true,
-        ['npc_dota_neutral_mud_golem'] = true,
-        ['npc_dota_neutral_grown_frog'] = true,
-        ['npc_dota_neutral_grown_frog_mage'] = true,
-    }
 
     if not J.IsRealInvisible(bot) and fManaAfter > fManaThreshold1 then
         if bCanTargetAncient and nAncientCreepsCount >= nMaxUnitAncients and #bot.chen.creeps == nMaxUnit then
@@ -471,20 +475,20 @@ function X.ConsiderDivineFavor()
 		end
 	end
 
-    -- if J.IsInTeamFight(bot, 1200) then
-    --     local distance = 0
-    --     if bot.chen.creeps and #bot.chen.creeps > 0 then
-    --         for _, creep in pairs(bot.chen.creeps) do
-    --             if J.IsValid(creep) then
-    --                 distance = distance + GetUnitToUnitDistance(bot, creep)
-    --             end
-    --         end
+    if J.IsInTeamFight(bot, 1200) then
+        local distance = 0
+        if bot.chen.creeps and #bot.chen.creeps > 0 then
+            for _, creep in pairs(bot.chen.creeps) do
+                if J.IsValid(creep) then
+                    distance = distance + GetUnitToUnitDistance(bot, creep)
+                end
+            end
 
-    --         if (distance / #bot.chen.creeps) > 1200 then
-    --             return BOT_ACTION_DESIRE_HIGH, bot
-    --         end
-    --     end
-    -- end
+            if (distance / #bot.chen.creeps) > 1200 then
+                return BOT_ACTION_DESIRE_HIGH, bot
+            end
+        end
+    end
 
     local hTarget = nil
     local hTargetHealth = math.huge
@@ -563,19 +567,8 @@ function X.ConsiderZealot()
         return BOT_ACTION_DESIRE_NONE
     end
 
-    if J.IsInTeamFight(bot, 1200) then
-        local distance = 0
-        if bot.chen.creeps and #bot.chen.creeps > 0 then
-            for _, creep in pairs(bot.chen.creeps) do
-                if J.IsValid(creep) then
-                    distance = distance + GetUnitToUnitDistance(bot, creep)
-                end
-            end
-
-            if (distance / #bot.chen.creeps) > 1200 then
-                return BOT_ACTION_DESIRE_HIGH, bot
-            end
-        end
+    if not J.IsRetreating(bot) and bot:WasRecentlyDamagedByAnyHero(4.0) then
+        return BOT_ACTION_DESIRE_HIGH
     end
 
     return BOT_ACTION_DESIRE_NONE

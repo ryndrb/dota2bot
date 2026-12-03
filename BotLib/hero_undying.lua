@@ -192,11 +192,13 @@ end
 local Decay         = bot:GetAbilityByName('undying_decay')
 local SoulRip       = bot:GetAbilityByName('undying_soul_rip')
 local Tombstone     = bot:GetAbilityByName('undying_tombstone')
+local ZombieBite    = bot:GetAbilityByName('undying_bite')
 local FleshGolem    = bot:GetAbilityByName('undying_flesh_golem')
 
 local DecayDesire, DecayLocation
 local SoulRipDesire, SoulRipTarget
 local TombstoneDesire, TombstoneLocation
+local ZombieBiteDesire, ZombieBiteTarget
 local FleshGolemDesire
 
 local bAttacking = false
@@ -211,6 +213,7 @@ function X.SkillsComplement()
     Decay         = bot:GetAbilityByName('undying_decay')
     SoulRip       = bot:GetAbilityByName('undying_soul_rip')
     Tombstone     = bot:GetAbilityByName('undying_tombstone')
+    ZombieBite    = bot:GetAbilityByName('undying_bite')
     FleshGolem    = bot:GetAbilityByName('undying_flesh_golem')
 
     bAttacking = J.IsAttacking(bot)
@@ -241,6 +244,13 @@ function X.SkillsComplement()
     if SoulRipDesire > 0 then
         bot:Action_UseAbilityOnEntity(SoulRip, SoulRipTarget)
         return
+    end
+
+    ZombieBiteDesire, ZombieBiteTarget = X.ConsiderZombieBite()
+    if ZombieBiteDesire > 0 then
+        J.SetQueuePtToINT(bot, false)
+		bot:ActionQueue_UseAbilityOnEntity(ZombieBite, ZombieBiteTarget)
+		return
     end
 end
 
@@ -633,6 +643,106 @@ function X.ConsiderTombstone()
     end
 
     return BOT_ACTION_DESIRE_NONE, 0
+end
+
+function X.ConsiderZombieBite()
+    if not J.CanCastAbility(ZombieBite) then
+        return BOT_ACTION_DESIRE_MODERATE
+    end
+
+    local nCastRange = ZombieBite:GetCastRange()
+    local nLungeDistance = ZombieBite:GetSpecialValueInt('lunge_distance')
+	local nBonusDamage = ZombieBite:GetSpecialValueInt('bonus_attack_range')
+    local nManaCost = ZombieBite:GetManaCost()
+    local fManaAfter = J.GetManaAfter(nManaCost)
+    local fManaThreshold1 = J.GetManaThreshold(bot, nManaCost, {Decay, SoulRip, Tombstone, FleshGolem})
+
+    for _, enemyHero in pairs(nEnemyHeroes) do
+        if  J.IsValidHero(enemyHero)
+        and J.CanBeAttacked(enemyHero)
+        and J.IsInRange(bot, enemyHero, nCastRange + 200)
+        and J.CanCastOnTargetAdvanced(enemyHero)
+        then
+            if enemyHero:IsChanneling() and (not J.IsRetreating(bot) or J.IsInRange(bot, enemyHero, nLungeDistance)) then
+                return BOT_ACTION_DESIRE_HIGH, enemyHero
+            end
+
+            if J.CanKillTarget(enemyHero, bot:GetAttackDamage() + nBonusDamage, DAMAGE_TYPE_PHYSICAL)
+            and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
+            and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
+            and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
+            and not enemyHero:HasModifier('modifier_oracle_false_promise_timer')
+            then
+                return BOT_ACTION_DESIRE_HIGH, enemyHero
+            end
+        end
+    end
+
+	if J.IsGoingOnSomeone(bot) then
+        if  J.IsValidHero(botTarget)
+        and J.CanBeAttacked(botTarget)
+        and J.IsInRange(bot, botTarget, nCastRange)
+        and J.CanCastOnTargetAdvanced(botTarget)
+        and not J.IsDisabled(botTarget)
+        and not botTarget:HasModifier('modifier_abaddon_borrowed_time')
+        and not botTarget:HasModifier('modifier_dazzle_shallow_grave')
+        and not botTarget:HasModifier('modifier_oracle_false_promise_timer')
+        and not botTarget:HasModifier('modifier_templar_assassin_refraction_absorb')
+        then
+            if J.IsChasingTarget(bot, botTarget) or J.GetHP(botTarget) < 0.5 then
+                return BOT_ACTION_DESIRE_HIGH, botTarget
+            end
+        end
+	end
+
+    if J.IsRetreating(bot) and not J.IsRealInvisible(bot) then
+        for _, enemyHero in pairs(nEnemyHeroes) do
+            if  J.IsValidHero(enemyHero)
+            and J.CanBeAttacked(enemyHero)
+            and J.IsInRange(bot, enemyHero, nLungeDistance)
+            and J.CanCastOnTargetAdvanced(enemyHero)
+            and not J.IsDisabled(enemyHero)
+            and bot:WasRecentlyDamagedByHero(enemyHero, 2.0)
+            then
+                return BOT_ACTION_DESIRE_HIGH, enemyHero
+            end
+        end
+	end
+
+    if (J.IsFarming(bot) or J.IsPushing(bot) or J.IsDefending(bot)) and fManaAfter > fManaThreshold1 then
+        if  J.IsValid(botTarget)
+        and J.CanBeAttacked(botTarget)
+        and not botTarget:IsBuilding()
+        and not J.IsRoshan(botTarget)
+        and not J.IsTormentor(botTarget)
+        then
+            if botTarget:GetHealth() > (bot:GetAttackDamage() + nBonusDamage) * 2.2 then
+                return BOT_ACTION_DESIRE_HIGH, botTarget
+            end
+        end
+    end
+
+    if J.IsDoingRoshan(bot) then
+        if  J.IsRoshan(botTarget)
+        and J.CanBeAttacked(botTarget)
+        and J.IsInRange(bot, botTarget, nCastRange)
+        and J.CanCastOnNonMagicImmune(botTarget)
+        and bAttacking
+        then
+            return BOT_ACTION_DESIRE_HIGH, botTarget
+        end
+    end
+
+    if J.IsDoingTormentor(bot) then
+        if  J.IsTormentor(botTarget)
+        and J.IsInRange(bot, botTarget, nCastRange)
+        and bAttacking
+        then
+            return BOT_ACTION_DESIRE_HIGH, botTarget
+        end
+    end
+
+    return BOT_ACTION_DESIRE_MODERATE
 end
 
 function X.ConsiderFleshGolem()

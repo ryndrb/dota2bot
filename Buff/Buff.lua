@@ -66,8 +66,7 @@ end
 -- script flags
 local bBuffFlags = {
     -- Needed
-    spellUsage      = true,
-    bountyPickUpFix = true,
+    spellUsage  = true,
 
     -- General
     facets = {
@@ -131,10 +130,6 @@ function Buff:Init()
                     if S.AbilityUsageHeroList[hero:GetUnitName()] then
                         S.AbilityUsageThink(hero)
                     end
-                end
-
-                if bBuffFlags.bountyPickUpFix then
-                    S.TryPickUpNearbyBounty(hero)
                 end
             end
         end

@@ -37,7 +37,6 @@ local HeroBuild = {
 			
 				"item_magic_wand",
 				"item_power_treads",
-				"item_lifesteal",
 				"item_manta",--
 				"item_dragon_lance",
 				"item_butterfly",--
@@ -50,10 +49,11 @@ local HeroBuild = {
 				"item_ultimate_scepter_2",
 			},
             ['sell_list'] = {
-				"item_quelling_blade", "item_manta",
-				"item_circlet", "item_dragon_lance",
+				"item_quelling_blade", "item_dragon_lance",
+				"item_quelling_blade", "item_hurricane_pike",
 				"item_circlet", "item_butterfly",
-				"item_magic_wand", "item_black_king_bar",
+				"item_circlet", "item_black_king_bar",
+				"item_magic_wand", "item_satanic",
 				"item_power_treads", "item_greater_crit",
 			},
         },

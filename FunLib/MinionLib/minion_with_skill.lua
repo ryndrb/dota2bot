@@ -94,6 +94,11 @@ function X.Think(ownerBot, hMinionUnit)
 
     if bIsDoMoRu then return end
 
+    if sMinionUnitName == 'npc_dota_beastmaster_thunderhide' then
+        X.Think__ThunderHide(hMinionUnit)
+        return
+    end
+
     -- Attack, Move
     -- TODO: Personalize for select minions.
 	I.Think(bot, hMinionUnit)
@@ -589,6 +594,65 @@ X.ConsiderSpellUsage['mud_golem_hurl_boulder'] = function (hMinionUnit, ability)
                     and allyHero:WasRecentlyDamagedByHero(enemyHero, 3.0)
                     then
                         return BOT_ACTION_DESIRE_HIGH, allyHeroTarget, SPELL_TARGET_TYPE_UNIT
+                    end
+                end
+            end
+        end
+    end
+
+    return BOT_ACTION_DESIRE_NONE
+end
+
+-- Hurl Big Boulder
+X.ConsiderSpellUsage['mud_golem_hurl_big_boulder'] = function (hMinionUnit, ability)
+
+    local nCastRange = ability:GetCastRange()
+    local nCastPoint = ability:GetCastPoint()
+
+    for _, enemyHero in pairs(nEnemyHeroes) do
+        if J.IsValidHero(enemyHero)
+        and J.CanBeAttacked(enemyHero)
+        and J.IsInRange(hMinionUnit, enemyHero, nCastRange)
+        and J.CanCastOnNonMagicImmune(enemyHero)
+        and enemyHero:IsChanneling()
+        then
+            return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation(), SPELL_TARGET_TYPE_POINT
+        end
+    end
+
+    for i = 1, 5 do
+        local allyHero =  GetTeamMember(i)
+
+        if J.IsValidHero(allyHero) then
+            local allyHeroTarget = J.GetProperTarget(allyHero)
+
+            if J.IsGoingOnSomeone(allyHero) then
+                if  J.IsValidHero(allyHeroTarget)
+                and J.CanBeAttacked(allyHeroTarget)
+                and J.IsInRange(allyHero, allyHeroTarget, 1600)
+                and J.IsInRange(hMinionUnit, allyHeroTarget, nCastRange)
+                and J.CanCastOnNonMagicImmune(allyHeroTarget)
+                and not J.IsDisabled(allyHeroTarget)
+                and not allyHeroTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+                then
+                    local vLocation = allyHeroTarget:GetExtrapolatedLocation(nCastPoint)
+                    return BOT_ACTION_DESIRE_HIGH, vLocation, SPELL_TARGET_TYPE_POINT
+                end
+            end
+
+            if J.IsRetreating(allyHero) and not J.IsRealInvisible(allyHero) then
+                for _, enemyHero in pairs(nEnemyHeroes) do
+                    if  J.IsValidHero(enemyHero)
+                    and J.CanBeAttacked(enemyHero)
+                    and J.IsInRange(allyHero, enemyHero, 1200)
+                    and J.IsInRange(hMinionUnit, enemyHero, nCastRange)
+                    and J.CanCastOnNonMagicImmune(enemyHero)
+                    and not J.IsDisabled(enemyHero)
+                    and not enemyHero:IsDisarmed()
+                    and allyHero:WasRecentlyDamagedByHero(enemyHero, 3.0)
+                    then
+                        local vLocation = allyHeroTarget:GetExtrapolatedLocation(nCastPoint)
+                        return BOT_ACTION_DESIRE_HIGH, vLocation, SPELL_TARGET_TYPE_POINT
                     end
                 end
             end
@@ -1171,9 +1235,49 @@ X.ConsiderSpellUsage['frogmen_tendrils_of_the_deep'] = function (hMinionUnit, ab
 end
 
 -- Fireball
+-- X.ConsiderSpellUsage['black_dragon_fireball'] = function (hMinionUnit, ability)
+
+--     local nCastRange = ability:GetCastRange()
+
+--     for i = 1, 5 do
+--         local allyHero =  GetTeamMember(i)
+
+--         if J.IsValidHero(allyHero) then
+--             local allyHeroTarget = J.GetProperTarget(allyHero)
+
+--             if J.IsGoingOnSomeone(allyHero) then
+--                 if  J.IsValidHero(allyHeroTarget)
+--                 and J.CanBeAttacked(allyHeroTarget)
+--                 and J.IsInRange(allyHero, allyHeroTarget, 1600)
+--                 and J.IsInRange(hMinionUnit, allyHeroTarget, nCastRange)
+--                 and J.CanCastOnNonMagicImmune(allyHeroTarget)
+--                 and not allyHeroTarget:HasModifier('modifier_abaddon_borrowed_time')
+--                 and not allyHeroTarget:HasModifier('modifier_dazzle_shallow_grave')
+--                 and not allyHeroTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+--                 then
+--                     if J.IsDisabled(allyHeroTarget) or not J.IsMoving(allyHeroTarget) or allyHeroTarget:IsChanneling() then
+--                         return BOT_ACTION_DESIRE_HIGH, allyHeroTarget:GetLocation(), SPELL_TARGET_TYPE_POINT
+--                     end
+--                 end
+--             end
+--         end
+--     end
+
+--     return BOT_ACTION_DESIRE_NONE
+-- end
+
+-- Searing Swoop ; ^ same internal name
 X.ConsiderSpellUsage['black_dragon_fireball'] = function (hMinionUnit, ability)
 
+    if hMinionUnit:IsRooted() then
+        return BOT_ACTION_DESIRE_NONE
+    end
+
     local nCastRange = ability:GetCastRange()
+
+	if J.IsStuck(hMinionUnit) then
+		return BOT_ACTION_DESIRE_HIGH, J.VectorTowards(hMinionUnit:GetLocation(), J.GetTeamFountain(), nCastRange), SPELL_TARGET_TYPE_POINT
+	end
 
     for i = 1, 5 do
         local allyHero =  GetTeamMember(i)
@@ -1191,7 +1295,7 @@ X.ConsiderSpellUsage['black_dragon_fireball'] = function (hMinionUnit, ability)
                 and not allyHeroTarget:HasModifier('modifier_dazzle_shallow_grave')
                 and not allyHeroTarget:HasModifier('modifier_necrolyte_reapers_scythe')
                 then
-                    if J.IsDisabled(allyHeroTarget) or not J.IsMoving(allyHeroTarget) or allyHeroTarget:IsChanneling() then
+                    if J.IsDisabled(allyHeroTarget) or allyHeroTarget:IsChanneling() or allyHeroTarget:GetCurrentMovementSpeed() < 290 then
                         return BOT_ACTION_DESIRE_HIGH, allyHeroTarget:GetLocation(), SPELL_TARGET_TYPE_POINT
                     end
                 end
@@ -1206,6 +1310,24 @@ end
 X.ConsiderSpellUsage['big_thunder_lizard_slam'] = function (hMinionUnit, ability)
 
     local nRadius = ability:GetSpecialValueInt('radius')
+    local nDamage = ability:GetSpecialValueInt('AbilityDamage')
+    local nPulseCount = ability:GetSpecialValueInt('pulse_count')
+
+	for _, enemyHero in pairs(nEnemyHeroes) do
+		if  J.IsValidTarget(enemyHero)
+		and J.CanBeAttacked(enemyHero)
+		and J.IsInRange(hMinionUnit, enemyHero, nRadius)
+		and J.CanCastOnNonMagicImmune(enemyHero)
+		and J.CanKillTarget(enemyHero, nDamage * nPulseCount, DAMAGE_TYPE_MAGICAL)
+		and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
+		and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
+		and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
+		and not enemyHero:HasModifier('modifier_oracle_false_promise_timer')
+		and not enemyHero:HasModifier('modifier_templar_assassin_refraction_absorb')
+		then
+			return BOT_ACTION_DESIRE_HIGH, nil, SPELL_TARGET_TYPE_NONE
+		end
+	end
 
     for i = 1, 5 do
         local allyHero =  GetTeamMember(i)
@@ -1219,26 +1341,33 @@ X.ConsiderSpellUsage['big_thunder_lizard_slam'] = function (hMinionUnit, ability
                 and J.IsInRange(allyHero, allyHeroTarget, 1600)
                 and J.IsInRange(hMinionUnit, allyHeroTarget, nRadius)
                 and J.CanCastOnNonMagicImmune(allyHeroTarget)
+                and not J.IsDisabled(allyHeroTarget)
                 and not allyHeroTarget:HasModifier('modifier_abaddon_borrowed_time')
                 and not allyHeroTarget:HasModifier('modifier_dazzle_shallow_grave')
                 and not allyHeroTarget:HasModifier('modifier_necrolyte_reapers_scythe')
                 then
+                    if (J.IsChasingTarget(allyHero, allyHeroTarget))
+                    or (J.IsInRange(allyHero, allyHeroTarget, allyHero:GetAttackRange() + 200) and J.IsAttacking(allyHero) and not J.IsDisabled(allyHero))
+                    then
+                        
+                    end
                     return BOT_ACTION_DESIRE_HIGH, nil, SPELL_TARGET_TYPE_NONE
                 end
             end
 
             if J.IsRetreating(allyHero) and not J.IsRealInvisible(allyHero) then
                 for _, enemyHero in pairs(nEnemyHeroes) do
-                    if J.IsValidHero(enemyHero)
+                    if  J.IsValidHero(enemyHero)
                     and J.CanBeAttacked(enemyHero)
                     and J.IsInRange(allyHero, enemyHero, 1200)
                     and J.IsInRange(hMinionUnit, enemyHero, nRadius)
                     and J.CanCastOnNonMagicImmune(enemyHero)
                     and not J.IsDisabled(enemyHero)
                     and allyHero:WasRecentlyDamagedByHero(enemyHero, 3.0)
-                    and enemyHero:IsFacingLocation(allyHero:GetLocation(), 25)
                     then
-                        return BOT_ACTION_DESIRE_HIGH, nil, SPELL_TARGET_TYPE_NONE
+                        if J.IsChasingTarget(enemyHero, allyHero) or J.IsDisabled(allyHero) or enemyHero:GetCurrentMovementSpeed() > allyHero:GetCurrentMovementSpeed() then
+                            return BOT_ACTION_DESIRE_HIGH, nil, SPELL_TARGET_TYPE_NONE
+                        end
                     end
                 end
             end
@@ -1607,6 +1736,391 @@ X.ConsiderSpellUsage['chen_martyrdom'] = function (hMinionUnit, ability)
     end
 
     return BOT_ACTION_DESIRE_NONE
+end
+
+local tAnointCreepsList = {
+    ['npc_dota_neutral_ice_shaman'] = 5,
+    ['npc_dota_neutral_ancient_frog_mage'] = 8,
+    ['npc_dota_neutral_ancient_frog'] = 6,
+    ['npc_dota_neutral_ogre_seal'] = 7,
+    ['npc_dota_neutral_black_dragon'] = 1,
+    ['npc_dota_neutral_big_thunder_lizard'] = 2,
+    ['npc_dota_neutral_prowler_shaman'] = 3,
+    ['npc_dota_neutral_granite_golem'] = 4,
+}
+local sAnointedCreep = ''
+-- Anoint
+X.ConsiderSpellUsage['chen_anoint'] = function (hMinionUnit, ability)
+
+    -- keep the dragon (?)
+    if sAnointedCreep == 'npc_dota_neutral_black_dragon' then
+        return BOT_ACTION_DESIRE_NONE
+    end
+
+    local nUnitList = GetUnitList(UNIT_LIST_ALLIES)
+
+    local anointCreep = nil
+    local anointCreepWeight = tAnointCreepsList[hMinionUnit:GetUnitName()] or 0
+    for _, unit in pairs(nUnitList) do
+        if  J.IsValid(unit)
+        and unit:HasModifier('modifier_chen_holy_persuasion')
+        and unit:GetPlayerID() == hMinionUnit:GetPlayerID()
+        then
+            local unitWeight = tAnointCreepsList[unit:GetUnitName()] or 0
+            if unitWeight < anointCreepWeight then
+                anointCreep = unit
+                anointCreepWeight = unitWeight
+            end
+        end
+    end
+
+    if anointCreep == hMinionUnit then
+        sAnointedCreep = hMinionUnit:GetUnitName()
+        return BOT_ACTION_DESIRE_HIGH, nil, SPELL_TARGET_TYPE_NONE
+    end
+
+    return BOT_ACTION_DESIRE_NONE
+end
+
+-- Eggstremism
+X.ConsiderSpellUsage['radigull_eggstremism'] = function (hMinionUnit, ability)
+
+    local nCastRange = ability:GetCastRange()
+    local nDamage = ability:GetSpecialValueInt('damage')
+    local nRadius = ability:GetSpecialValueInt('radius')
+    local nDistance = ability:GetSpecialValueInt('egg_distance')
+    local fFuseDuration = ability:GetSpecialValueFloat('fuse_duration')
+
+    for _, enemyHero in pairs(nEnemyHeroes) do
+        if  J.IsValidHero(enemyHero)
+        and J.CanBeAttacked(enemyHero)
+        and J.IsInRange(hMinionUnit, enemyHero, nCastRange + 300)
+        and J.CanCastOnNonMagicImmune(enemyHero)
+        then
+            if  J.WillKillTarget(enemyHero, nDamage, DAMAGE_TYPE_MAGICAL, fFuseDuration)
+            and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
+            and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
+            and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
+            and not enemyHero:HasModifier('modifier_oracle_false_promise_timer')
+            then
+                if J.IsDisabled(enemyHero) or enemyHero:GetCurrentMovementSpeed() < 290 then
+                    return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation(), SPELL_TARGET_TYPE_POINT
+                end
+            end
+        end
+    end
+
+    for i = 1, 5 do
+        local allyHero =  GetTeamMember(i)
+
+        if J.IsValidHero(allyHero) then
+            local allyHeroTarget = J.GetProperTarget(allyHero)
+
+            if J.IsGoingOnSomeone(allyHero) then
+                if  J.IsValidHero(allyHeroTarget)
+                and J.CanBeAttacked(allyHeroTarget)
+                and J.IsInRange(allyHero, allyHeroTarget, 1600)
+                and J.IsInRange(hMinionUnit, allyHeroTarget, nCastRange)
+                and J.CanCastOnNonMagicImmune(allyHeroTarget)
+                and not J.IsChasingTarget(allyHero, allyHeroTarget)
+                and not allyHeroTarget:HasModifier('modifier_abaddon_borrowed_time')
+                and not allyHeroTarget:HasModifier('modifier_dazzle_shallow_grave')
+                and not allyHeroTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+                then
+                    if J.IsDisabled(allyHeroTarget) or allyHeroTarget:GetCurrentMovementSpeed() < 290 then
+                        return BOT_ACTION_DESIRE_HIGH, allyHeroTarget:GetLocation(), SPELL_TARGET_TYPE_POINT
+                    end
+                end
+            end
+
+            if bot == allyHero and J.IsInRange(bot, hMinionUnit, 1600) and not J.IsLateGame() then
+                local nEnemyCreeps = allyHero:GetNearbyCreeps(Min(nCastRange, 1600), true)
+
+                if J.IsPushing(bot) and #nAllyHeroes <= 2 and bAttacking and #nEnemyHeroes == 0 then
+                    for _, creep in pairs(nEnemyCreeps) do
+                        if J.IsValid(creep) and J.CanBeAttacked(creep) then
+                            local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius + nDistance, 0, 0)
+                            if (nLocationAoE.count >= 4) then
+                                return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, SPELL_TARGET_TYPE_POINT
+                            end
+                        end
+                    end
+                end
+
+                if J.IsDefending(bot) and bAttacking then
+                    for _, creep in pairs(nEnemyCreeps) do
+                        if J.IsValid(creep) and J.CanBeAttacked(creep) then
+                            local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius + nDistance, 0, 0)
+                            if (nLocationAoE.count >= 4) then
+                                return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, SPELL_TARGET_TYPE_POINT
+                            end
+                        end
+                    end
+                end
+
+                if J.IsFarming(bot) and bAttacking then
+                    for _, creep in pairs(nEnemyCreeps) do
+                        if J.IsValid(creep) and J.CanBeAttacked(creep) then
+                            local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius + nDistance, 0, 0)
+                            if (nLocationAoE.count >= 3)
+                            or (nLocationAoE.count >= 2 and creep:IsAncientCreep())
+                            or (nLocationAoE.count >= 1 and creep:GetHealth() >= 500)
+                            then
+                                return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, SPELL_TARGET_TYPE_POINT
+                            end
+                        end
+                    end
+                end
+            end
+
+            if J.IsDoingRoshan(allyHero) then
+                if  J.IsRoshan(allyHeroTarget)
+                and J.CanBeAttacked(allyHeroTarget)
+                and J.IsInRange(hMinionUnit, allyHeroTarget, 1200)
+                and J.CanCastOnNonMagicImmune(allyHeroTarget)
+                and J.IsAttacking(allyHero)
+                and not J.IsLateGame()
+                then
+                    return BOT_ACTION_DESIRE_HIGH, allyHeroTarget:GetLocation(), SPELL_TARGET_TYPE_POINT
+                end
+            end
+
+            if J.IsDoingTormentor(allyHero) then
+                if  J.IsTormentor(allyHeroTarget)
+                and J.IsInRange(hMinionUnit, allyHeroTarget, 1200)
+                and J.IsAttacking(allyHero)
+                and not J.IsLateGame()
+                then
+                    return BOT_ACTION_DESIRE_HIGH, allyHeroTarget:GetLocation(), SPELL_TARGET_TYPE_POINT
+                end
+            end
+        end
+    end
+
+    return BOT_ACTION_DESIRE_NONE
+end
+
+-- Miner's Slam
+X.ConsiderSpellUsage['eimermole_miners_slam'] = function (hMinionUnit, ability)
+
+    local nCastRange = ability:GetCastRange()
+    local nCastPoint = ability:GetCastPoint()
+
+    for i = 1, 5 do
+        local allyHero =  GetTeamMember(i)
+
+        if J.IsValidHero(allyHero) then
+            local allyHeroTarget = J.GetProperTarget(allyHero)
+
+            if J.IsGoingOnSomeone(allyHero) then
+                if  J.IsValidHero(allyHeroTarget)
+                and J.CanBeAttacked(allyHeroTarget)
+                and J.IsInRange(allyHero, allyHeroTarget, 1600)
+                and J.IsInRange(hMinionUnit, allyHeroTarget, nCastRange)
+                and J.CanCastOnNonMagicImmune(allyHeroTarget)
+                and not allyHeroTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+                then
+                    local vLocation = allyHeroTarget:GetExtrapolatedLocation(nCastPoint)
+                    return BOT_ACTION_DESIRE_HIGH, vLocation, SPELL_TARGET_TYPE_POINT
+                end
+            end
+
+            if J.IsRetreating(allyHero) and not J.IsRealInvisible(allyHero) then
+                for _, enemyHero in pairs(nEnemyHeroes) do
+                    if  J.IsValidHero(enemyHero)
+                    and J.CanBeAttacked(enemyHero)
+                    and J.IsInRange(allyHero, enemyHero, 1200)
+                    and J.IsInRange(hMinionUnit, enemyHero, nCastRange)
+                    and J.CanCastOnNonMagicImmune(enemyHero)
+                    and not enemyHero:IsDisarmed()
+                    and allyHero:WasRecentlyDamagedByHero(enemyHero, 3.0)
+                    then
+                        local vLocation = allyHeroTarget:GetExtrapolatedLocation(nCastPoint)
+                        return BOT_ACTION_DESIRE_HIGH, vLocation, SPELL_TARGET_TYPE_POINT
+                    end
+                end
+            end
+        end
+    end
+
+    return BOT_ACTION_DESIRE_NONE
+end
+
+-- Snowball Shot ; have the same internal name as Seed Shot ...
+-- X.ConsiderSpellUsage['warpine_raider_seed_shot'] = function (hMinionUnit, ability)
+--     return BOT_ACTION_DESIRE_NONE
+-- end
+
+-- Seal Flop
+X.ConsiderSpellUsage['ogre_seal_flop'] = function (hMinionUnit, ability)
+
+    local nCastPoint = ability:GetCastPoint()
+    local nFlopDistance = ability:GetSpecialValueInt('leap_distance')
+    local nRadius = ability:GetSpecialValueInt('radius')
+    local nSpeed = ability:GetSpecialValueInt('leap_speed')
+    local nDamage = ability:GetSpecialValueInt('flop_damage')
+
+    for _, enemyHero in pairs(nEnemyHeroes) do
+        if  J.IsValidHero(enemyHero)
+        and J.CanBeAttacked(enemyHero)
+        and J.IsInRange(hMinionUnit, enemyHero, nFlopDistance)
+        and J.CanCastOnNonMagicImmune(enemyHero)
+        and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
+        and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
+        and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
+        and not enemyHero:HasModifier('modifier_oracle_false_promise_timer')
+        and not enemyHero:HasModifier('modifier_templar_assassin_refraction_absorb')
+        then
+            local eta = (GetUnitToUnitDistance(hMinionUnit, enemyHero) / nSpeed) + nCastPoint
+            if J.WillKillTarget(enemyHero, nDamage, DAMAGE_TYPE_MAGICAL, eta) then
+                return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(hMinionUnit, eta), SPELL_TARGET_TYPE_POINT
+            end
+        end
+    end
+
+    for i = 1, 5 do
+        local allyHero =  GetTeamMember(i)
+
+        if J.IsValidHero(allyHero) then
+            local allyHeroTarget = J.GetProperTarget(allyHero)
+
+            if J.IsGoingOnSomeone(allyHero) then
+                if  J.IsValidHero(allyHeroTarget)
+                and J.CanBeAttacked(allyHeroTarget)
+                and J.IsInRange(allyHero, allyHeroTarget, 1600)
+                and J.IsInRange(hMinionUnit, allyHeroTarget, nFlopDistance)
+                and J.CanCastOnNonMagicImmune(allyHeroTarget)
+                and not J.IsDisabled(allyHeroTarget)
+                and not allyHeroTarget:HasModifier('modifier_abaddon_borrowed_time')
+                and not allyHeroTarget:HasModifier('modifier_dazzle_shallow_grave')
+                and not allyHeroTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+                and not allyHeroTarget:HasModifier('modifier_oracle_false_promise_timer')
+                and not allyHeroTarget:HasModifier('modifier_templar_assassin_refraction_absorb')
+                then
+                    if J.IsChasingTarget(allyHero, allyHeroTarget) or J.GetHP(allyHero) < 0.3 then
+                        return BOT_ACTION_DESIRE_HIGH, allyHeroTarget:GetLocation(), SPELL_TARGET_TYPE_POINT
+                    end
+                end
+            end
+
+            if J.IsRetreating(allyHero) and not J.IsRealInvisible(allyHero) then
+                for _, enemyHero in pairs(nEnemyHeroes) do
+                    if  J.IsValidHero(enemyHero)
+                    and J.CanBeAttacked(enemyHero)
+                    and J.IsInRange(allyHero, enemyHero, 1200)
+                    and J.IsInRange(hMinionUnit, enemyHero, nFlopDistance)
+                    and J.CanCastOnNonMagicImmune(enemyHero)
+                    and not J.IsDisabled(enemyHero)
+                    and allyHero:WasRecentlyDamagedByHero(enemyHero, 3.0)
+                    then
+                        if J.IsChasingTarget(enemyHero, allyHero) then
+                            local vLocation = J.VectorTowards(enemyHero:GetLocation(), allyHero:GetLocation(), 150)
+                            return BOT_ACTION_DESIRE_HIGH, vLocation, SPELL_TARGET_TYPE_POINT
+                        end
+                    end
+                end
+            end
+
+            if bot == allyHero and J.IsInRange(bot, hMinionUnit, 1600) then
+                local nEnemyCreeps = allyHero:GetNearbyCreeps(Min(nFlopDistance, 1600), true)
+
+                if J.IsDefending(bot) and bAttacking then
+                    for _, creep in pairs(nEnemyCreeps) do
+                        if J.IsValid(creep) and J.CanBeAttacked(creep) then
+                            local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius, 0, 0)
+                            if (nLocationAoE.count >= 5) then
+                                return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, SPELL_TARGET_TYPE_POINT
+                            end
+                        end
+                    end
+                end
+
+                if J.IsFarming(bot) and bAttacking then
+                    for _, creep in pairs(nEnemyCreeps) do
+                        if J.IsValid(creep) and J.CanBeAttacked(creep) then
+                            local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius, 0, 0)
+                            if (nLocationAoE.count >= 4)
+                            or (nLocationAoE.count >= 2 and creep:IsAncientCreep())
+                            or (nLocationAoE.count >= 2 and creep:GetHealth() >= 500)
+                            then
+                                return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, SPELL_TARGET_TYPE_POINT
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    return BOT_ACTION_DESIRE_NONE
+end
+
+
+-- Think (s)
+
+function X.Think__ThunderHide(hMinionUnit)
+
+    local nInRangeAlly = J.GetAlliesNearLoc(bot:GetLocation(), 1200)
+    local nInRangeEnemy = J.GetEnemiesNearLoc(bot:GetLocation(), 1200)
+    local nEnemyCreeps = bot:GetNearbyCreeps(Min(1600, Max(700, bot:GetAttackRange() + 300)), true)
+
+    for _, creep in pairs(nEnemyCreeps) do
+        if J.IsValid(creep) and J.CanBeAttacked(creep) then
+            if J.WillKillTarget(creep, hMinionUnit:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL, GetUnitToUnitDistance(hMinionUnit, creep) / hMinionUnit:GetCurrentMovementSpeed()) then
+                hMinionUnit:Action_AttackUnit(creep, false)
+                return
+            end
+        end
+    end
+
+    if J.IsRetreating(bot) then
+        if #nInRangeEnemy > #nInRangeAlly then
+            for _, enemyHero in pairs(nInRangeEnemy) do
+                if  J.IsValidHero(enemyHero)
+                and J.CanBeAttacked(enemyHero)
+                and J.IsInRange(bot, enemyHero, 800)
+                then
+                    hMinionUnit:Action_AttackUnit(enemyHero, false)
+                    return
+                end
+            end
+        end
+    end
+
+    if J.IsValid(botTarget) and not bot:IsChanneling() then
+        hMinionUnit:Action_AttackUnit(botTarget, false)
+        return
+    end
+
+    local closestTarget, closestTargetScore = nil, 0
+    for _, enemyHero in pairs(nEnemyHeroes) do
+        if J.IsValidHero(enemyHero) and J.CanBeAttacked(enemyHero) then
+            local enemyHeroScore = RemapValClamped(GetUnitToUnitDistance(bot, enemyHero), enemyHero:GetAttackRange() + 300, 1200, 1, 0.5)
+            if J.IsCore(enemyHero) then enemyHeroScore = enemyHeroScore * 1.2 end
+            if J.IsSuspiciousIllusion(enemyHero) then enemyHeroScore = enemyHeroScore * 0.7 end
+            if enemyHero:GetAttackTarget() == bot then enemyHeroScore = enemyHeroScore * 1.3 end
+
+            if enemyHeroScore > closestTargetScore then
+                closestTarget = enemyHero
+                closestTargetScore = enemyHeroScore
+            end
+        end
+    end
+
+    if J.IsValid(closestTarget) and (J.IsDisabled(bot) or J.IsRetreating(bot) or bot:IsChanneling()) then
+        hMinionUnit:Action_AttackUnit(closestTarget, false)
+        return
+    end
+
+    if hMinionUnit.fNextMovementTime == nil then hMinionUnit.fNextMovementTime = 0 end
+
+    if DotaTime() >= hMinionUnit.fNextMovementTime then
+        local tempRadians = bot:GetFacing() * math.pi / 180
+        local rightVector = Vector(math.sin(tempRadians), -math.cos(tempRadians), 0)
+        hMinionUnit:Action_MoveToLocation(bot:GetLocation() + 150 * rightVector)
+        hMinionUnit.fNextMovementTime = DotaTime() + RandomFloat(0.2, 0.5)
+        return
+    end
 end
 
 return X

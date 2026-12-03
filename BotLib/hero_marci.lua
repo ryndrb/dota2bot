@@ -114,18 +114,22 @@ local HeroBuild = {
 
                 "item_phase_boots",
                 "item_magic_wand",
-                "item_bfury",--
-                "item_heavens_halberd",--
+                "item_vladmir",
                 "item_black_king_bar",--
+                "item_heavens_halberd",
                 "item_assault",--
                 "item_nullifier",--
+                "item_skypiercer",--
+                "item_satanic",--
                 "item_moon_shard",
                 "item_ultimate_scepter_2",
                 "item_aghanims_shard",
                 "item_travel_boots_2",--
             },
             ['sell_list'] = {
+                "item_quelling_blade", "item_assault",
                 "item_magic_wand", "item_nullifier",
+                "item_vladmir", "item_satanic",
             },
         },
     },

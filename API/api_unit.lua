@@ -1,3 +1,5 @@
+local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+
 -- Action_ClearActions( bStop )
 
 -- Clear action queue and return to idle and optionally stop in place with bStop true
@@ -297,6 +299,50 @@ end
 -- float GetAttackDamage()
 
 -- Returns actual attack damage (with bonuses) of the unit.
+local o_GetAttackDamage = CDOTA_Bot_Script.GetAttackDamage
+function CDOTA_Bot_Script:GetAttackDamage()
+    local fAttackDamage = o_GetAttackDamage(self)
+    local hUnit = self
+	if J.IsValid(hUnit) then
+		local sUnitName = hUnit:GetUnitName()
+		if J.IsSuspiciousIllusion(hUnit) and not hUnit:HasModifier('modifier_arc_warden_tempest_double') then
+            local fDamageDealt = 0.33
+			if sUnitName == 'npc_dota_hero_phantom_lancer' then
+                local hAbility = hUnit:GetAbilityByName('phantom_lancer_juxtapose') -- juxtapose only
+                if hAbility and hAbility:IsTrained() then fDamageDealt = hAbility:GetSpecialValueInt('tooltip_illusion_damage') / 100 end
+				fAttackDamage = fAttackDamage * fDamageDealt
+			elseif sUnitName == 'npc_dota_hero_naga_siren' then
+                local hAbility = hUnit:GetAbilityByName('naga_siren_mirror_image')
+                if hAbility and hAbility:IsTrained() then fDamageDealt = hAbility:GetSpecialValueInt('outgoing_damage_tooltip') / 100 end
+				fAttackDamage = fAttackDamage * fDamageDealt
+			elseif sUnitName == 'npc_dota_hero_chaos_knight' then
+                local hAbility = hUnit:GetAbilityByName('chaos_knight_phantasm')
+                if hAbility and hAbility:IsTrained() then fDamageDealt = hAbility:GetSpecialValueInt('outgoing_damage_tooltip') / 100 end
+				fAttackDamage = fAttackDamage * fDamageDealt
+			elseif sUnitName == 'npc_dota_hero_terrorblade' then
+                local hAbility = hUnit:GetAbilityByName('terrorblade_conjure_image')
+                if hAbility and hAbility:IsTrained() then fDamageDealt = hAbility:GetSpecialValueInt('illusion_outgoing_tooltip') / 100 end
+                if hUnit:HasModifier('modifier_terrorblade_dark_unity') then
+                    hAbility = hUnit:GetAbilityByName('terrorblade_dark_unity')
+                    if hAbility then fDamageDealt = fDamageDealt * (1 + hAbility:GetSpecialValueInt('inside_radius_bonus_damage_pct') / 100) end
+                end
+				fAttackDamage = fAttackDamage * fDamageDealt
+			elseif hUnit:HasModifier('modifier_darkseer_wallofreplica_illusion') then
+                local hAbility = hUnit:GetAbilityByName('dark_seer_wall_of_replica')
+                if hAbility and hAbility:IsTrained() then fDamageDealt = hAbility:GetSpecialValueInt('tooltip_outgoing') / 100 end
+				fAttackDamage = fAttackDamage * fDamageDealt
+			elseif hUnit:HasModifier('modifier_grimstroke_scepter_buff') then
+                local hAbility = hUnit:GetAbilityByName('grimstroke_dark_portrait')
+                if hAbility and not hAbility:IsHidden() and hAbility:IsTrained() then fDamageDealt = hAbility:GetSpecialValueInt('images_do_damage_percent_tooltip') / 100 end
+				fAttackDamage = fAttackDamage * fDamageDealt
+			else
+				fAttackDamage = fAttackDamage * fDamageDealt
+			end
+		end
+	end
+	return fAttackDamage
+end
+
 -- int GetAttackRange()
 
 -- Returns the range at which the unit can attack another unit.
@@ -330,7 +376,44 @@ function CDOTA_Bot_Script:GetActualIncomingDamage(nDamage, nDamageType)
     if not self then return 0 end
 
     if nDamageType == DAMAGE_TYPE_PURE then nDamageType = DAMAGE_TYPE_MAGICAL end -- pure always (?) gives 0
-    return o_GetActualIncomingDamage(self, nDamage, nDamageType)
+
+    local hUnit = self
+    local fDamage = o_GetActualIncomingDamage(hUnit, nDamage, nDamageType)
+    if J.IsSuspiciousIllusion(hUnit) and not hUnit:HasModifier('modifier_arc_warden_tempest_double') then
+		local sUnitName = hUnit:GetUnitName()
+		if J.IsSuspiciousIllusion(hUnit) then
+            local fDamageReceive = 3.00
+			if sUnitName == 'npc_dota_hero_phantom_lancer' then
+                local hAbility = hUnit:GetAbilityByName('phantom_lancer_juxtapose') -- juxtapose only
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('tooltip_total_illusion_damage_in_pct') / 100 end
+				fDamage = fDamage * fDamageReceive
+			elseif sUnitName == 'npc_dota_hero_naga_siren' then
+                local hAbility = hUnit:GetAbilityByName('naga_siren_mirror_image')
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('tooltip_incoming_damage_total_pct') / 100 end
+				fDamage = fDamage * fDamageReceive
+			elseif sUnitName == 'npc_dota_hero_chaos_knight' then
+                local hAbility = hUnit:GetAbilityByName('chaos_knight_phantasm')
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('incoming_damage_tooltip') / 100 end
+				fDamage = fDamage * fDamageReceive
+			elseif sUnitName == 'npc_dota_hero_terrorblade' then
+                local hAbility = hUnit:GetAbilityByName('terrorblade_conjure_image')
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('illusion_incoming_damage_total_tooltip') / 100 end
+				fDamage = fDamage * fDamageReceive
+			elseif hUnit:HasModifier('modifier_darkseer_wallofreplica_illusion') then
+                local hAbility = hUnit:GetAbilityByName('dark_seer_wall_of_replica')
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('tooltip_replica_total_damage_incoming') / 100 end
+				fDamage = fDamage * fDamageReceive
+			elseif hUnit:HasModifier('modifier_grimstroke_scepter_buff') then
+                local hAbility = hUnit:GetAbilityByName('grimstroke_dark_portrait')
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('images_take_damage_percent_tooltip') / 100 end
+				fDamage = fDamage * fDamageReceive
+			else
+				fDamage = fDamage * fDamageReceive
+			end
+		end
+    end
+
+    return fDamage
 end
 
 -- float GetAttackCombatProficiency( hTarget )
@@ -681,7 +764,42 @@ function CDOTA_Bot_Script:GetEstimatedDamageToTarget( bCurrentlyAvailable, hTarg
     if not self then return 0 end
 
     if nDamageTypes == DAMAGE_TYPE_PURE then nDamageTypes = DAMAGE_TYPE_MAGICAL end -- pure always (?) gives 0
-    return o_GetEstimatedDamageToTarget(self, bCurrentlyAvailable, hTarget, fDuration, nDamageTypes)
+    local fDamage = o_GetEstimatedDamageToTarget(self, bCurrentlyAvailable, hTarget, fDuration, nDamageTypes)
+    if J.IsSuspiciousIllusion(hTarget) and not hTarget:HasModifier('modifier_arc_warden_tempest_double') then
+		local sTargetName = hTarget:GetUnitName()
+		if J.IsSuspiciousIllusion(hTarget) then
+            local fDamageReceive = 3.00
+			if sTargetName == 'npc_dota_hero_phantom_lancer' then
+                local hAbility = hTarget:GetAbilityByName('phantom_lancer_juxtapose') -- juxtapose only
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('tooltip_total_illusion_damage_in_pct') / 100 end
+				fDamage = fDamage * fDamageReceive
+			elseif sTargetName == 'npc_dota_hero_naga_siren' then
+                local hAbility = hTarget:GetAbilityByName('naga_siren_mirror_image')
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('tooltip_incoming_damage_total_pct') / 100 end
+				fDamage = fDamage * fDamageReceive
+			elseif sTargetName == 'npc_dota_hero_chaos_knight' then
+                local hAbility = hTarget:GetAbilityByName('chaos_knight_phantasm')
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('incoming_damage_tooltip') / 100 end
+				fDamage = fDamage * fDamageReceive
+			elseif sTargetName == 'npc_dota_hero_terrorblade' then
+                local hAbility = hTarget:GetAbilityByName('terrorblade_conjure_image')
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('illusion_incoming_damage_total_tooltip') / 100 end
+				fDamage = fDamage * fDamageReceive
+			elseif hTarget:HasModifier('modifier_darkseer_wallofreplica_illusion') then
+                local hAbility = hTarget:GetAbilityByName('dark_seer_wall_of_replica')
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('tooltip_replica_total_damage_incoming') / 100 end
+				fDamage = fDamage * fDamageReceive
+			elseif hTarget:HasModifier('modifier_grimstroke_scepter_buff') then
+                local hAbility = hTarget:GetAbilityByName('grimstroke_dark_portrait')
+                if hAbility and hAbility:IsTrained() then fDamageReceive = hAbility:GetSpecialValueInt('images_take_damage_percent_tooltip') / 100 end
+				fDamage = fDamage * fDamageReceive
+			else
+				fDamage = fDamage * fDamageReceive
+			end
+		end
+    end
+
+    return fDamage
 end
 
 -- float GetStunDuration( bCurrentlyAvailable )

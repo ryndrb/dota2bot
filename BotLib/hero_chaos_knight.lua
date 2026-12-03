@@ -45,74 +45,37 @@ local HeroBuild = {
 	
 				"item_magic_wand",
 				"item_bracer",
-				"item_power_treads",
+				"item_phase_boots",
 				"item_armlet",
 				"item_orchid",
 				"item_manta",--
 				"item_black_king_bar",--
 				"item_bloodthorn",--
-				"item_heart",--
+				"item_skadi",--
 				"item_aghanims_shard",
-				"item_assault",--
+				"item_heart",--
 				"item_moon_shard",
+				"item_berserkers_sabatons",--
 				"item_ultimate_scepter_2",
-				"item_travel_boots_2",--
 			},
             ['sell_list'] = {
 				"item_quelling_blade", "item_manta",
-				"item_magic_wand", "item_black_king_bar",
-				"item_bracer", "item_heart",
+				"item_bracer", "item_black_king_bar",
+				"item_magic_wand", "item_skadi",
 				"item_armlet", "item_travel_boots_2",
 			},
         },
     },
     ['pos_2'] = {
-		[1] = {
+        [1] = {
             ['talent'] = {
-				[1] = {
-					['t25'] = {0, 10},
-					['t20'] = {10, 0},
-					['t15'] = {10, 0},
-					['t10'] = {0, 10},
-				},
-				[2] = {
-					['t25'] = {10, 0},
-					['t20'] = {10, 0},
-					['t15'] = {10, 0},
-					['t10'] = {0, 10},
-				}
+                [1] = {},
             },
             ['ability'] = {
-                [1] = {1,2,3,3,3,6,3,2,2,2,6,1,1,1,6},
+                [1] = {},
             },
-            ['buy_list'] = {
-				"item_tango",
-				"item_double_branches",
-				"item_quelling_blade",
-				"item_circlet",
-				"item_gauntlets",
-	
-				"item_magic_wand",
-				"item_bracer",
-				"item_power_treads",
-				"item_armlet",
-				"item_orchid",
-				"item_manta",--
-				"item_black_king_bar",--
-				"item_bloodthorn",--
-				"item_heart",--
-				"item_aghanims_shard",
-				"item_assault",--
-				"item_moon_shard",
-				"item_ultimate_scepter_2",
-				"item_travel_boots_2",--
-			},
-            ['sell_list'] = {
-				"item_quelling_blade", "item_manta",
-				"item_magic_wand", "item_black_king_bar",
-				"item_bracer", "item_heart",
-				"item_armlet", "item_travel_boots_2",
-			},
+            ['buy_list'] = {},
+            ['sell_list'] = {},
         },
     },
     ['pos_3'] = {
@@ -143,7 +106,7 @@ local HeroBuild = {
 	
 				"item_magic_wand",
 				"item_bracer",
-				"item_power_treads",
+				"item_phase_boots",
 				"item_armlet",
 				"item_crimson_guard",--
 				"item_black_king_bar",--
@@ -152,13 +115,13 @@ local HeroBuild = {
 				"item_heart",--
 				"item_nullifier",--
 				"item_moon_shard",
+				"item_berserkers_sabatons",--
 				"item_ultimate_scepter_2",
-				"item_travel_boots_2",--
 			},
             ['sell_list'] = {
 				"item_quelling_blade", "item_black_king_bar",
-				"item_magic_wand", "item_assault",
-				"item_bracer", "item_heart",
+				"item_bracer", "item_assault",
+				"item_magic_wand", "item_heart",
 				"item_armlet", "item_travel_boots_2",
 			},
         },
@@ -221,10 +184,12 @@ end
 local ChaosBolt = bot:GetAbilityByName('chaos_knight_chaos_bolt')
 local RealityRift = bot:GetAbilityByName('chaos_knight_reality_rift')
 local Phantasm = bot:GetAbilityByName('chaos_knight_phantasm')
+local AheadArmageddon = bot:GetAbilityByName('chaos_knight_armageddon')
 
 local ChaosBoltDesire, ChaosBoltTarget
 local RealityRiftDesire, RealityRiftTarget
 local PhantasmDesire
+local AheadArmageddonDesire, AheadArmageddonLocation
 
 local bAttacking = false
 local botTarget, botHP
@@ -233,11 +198,12 @@ local nAllyHeroes, nEnemyHeroes
 function X.SkillsComplement()
 	bot = GetBot()
 
-	if J.CanNotUseAbility( bot ) then return end
+	if J.CanNotUseAbility( bot ) or bot:HasModifier('modifier_chaos_knight_armageddon_charge') then return end
 
 	ChaosBolt = bot:GetAbilityByName('chaos_knight_chaos_bolt')
 	RealityRift = bot:GetAbilityByName('chaos_knight_reality_rift')
 	Phantasm = bot:GetAbilityByName('chaos_knight_phantasm')
+	AheadArmageddon = bot:GetAbilityByName('chaos_knight_armageddon')
 
 	bAttacking = J.IsAttacking(bot)
 	botHP = J.GetHP(bot)
@@ -248,7 +214,7 @@ function X.SkillsComplement()
 	PhantasmDesire = X.ConsiderPhantasm()
     if PhantasmDesire > 0 then
 		J.SetQueuePtToINT(bot, false)
-		local Armlet = J.IsItemAvailable('item_armlet')
+		local Armlet = J.IsItemAvailable('item_armlet') or J.IsItemAvailable('item_berserkers_sabatons')
         if J.CanCastAbility(Armlet) and Armlet:GetToggleState() == false then
             bot:ActionQueue_UseAbility(Armlet)
 			bot:ActionQueue_UseAbility(Phantasm)
@@ -258,6 +224,13 @@ function X.SkillsComplement()
 			return
         end
     end
+
+	AheadArmageddonDesire, AheadArmageddonLocation = X.ConsiderAheadArmageddon()
+	if AheadArmageddonDesire > 0 then
+		J.SetQueuePtToINT(bot, false)
+		bot:ActionQueue_UseAbilityOnLocation(AheadArmageddon, AheadArmageddonLocation)
+		return
+	end
 
 	RealityRiftDesire, RealityRiftTarget = X.ConsiderRealityRift()
 	if RealityRiftDesire > 0 then
@@ -543,6 +516,113 @@ function X.ConsiderPhantasm()
 		and not bot:HasModifier('modifier_item_crimson_guard_extra')
 		then
 			return BOT_ACTION_DESIRE_HIGH
+		end
+	end
+
+	return BOT_ACTION_DESIRE_NONE
+end
+
+function X.ConsiderAheadArmageddon()
+	if not J.CanCastAbility(AheadArmageddon)
+	or J.IsDisabled(bot)
+	then
+		return BOT_ACTION_DESIRE_NONE
+	end
+
+    local vTeamFightLocation = J.GetTeamFightLocation(bot)
+    if  vTeamFightLocation
+    and GetUnitToLocationDistance(bot, vTeamFightLocation) > 800
+	and GetUnitToLocationDistance(bot, vTeamFightLocation) < 2500
+    and not J.IsEarlyGame()
+    then
+		return BOT_ACTION_DESIRE_HIGH, vTeamFightLocation
+    end
+
+	if J.IsGoingOnSomeone(bot) then
+        if  J.IsValidHero(botTarget)
+        and J.CanBeAttacked(botTarget)
+        and J.IsInRange(bot, botTarget, 1600)
+		and not J.IsInRange(bot, botTarget, bot:GetAttackRange())
+        and GetUnitToLocationDistance(botTarget, J.GetEnemyFountain()) > 1200
+		and not J.IsSuspiciousIllusion(botTarget)
+		and not botTarget:HasModifier('modifier_faceless_void_chronosphere_freeze')
+        and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+        then
+			local vLocation = J.VectorAway(botTarget:GetLocation(), bot:GetLocation(), 300)
+			return BOT_ACTION_DESIRE_HIGH, vLocation
+        end
+	end
+
+	if J.IsRetreating(bot) and not J.IsRealInvisible(bot) then
+        for _, enemyHero in pairs(nEnemyHeroes) do
+            if  J.IsValidHero(enemyHero)
+            and not J.IsSuspiciousIllusion(enemyHero)
+            and not J.IsDisabled(enemyHero)
+            and not enemyHero:IsDisarmed()
+			and bot:WasRecentlyDamagedByHero(enemyHero, 3.0)
+            then
+                if J.IsChasingTarget(enemyHero, bot) or (#nEnemyHeroes > #nAllyHeroes and botHP < 0.6) then
+					return BOT_ACTION_DESIRE_HIGH, J.VectorTowards(bot:GetLocation(), J.GetTeamFountain(), 1600)
+                end
+
+				if botHP < 0.15 then
+					return BOT_ACTION_DESIRE_HIGH, J.GetTeamFountain()
+				end
+            end
+        end
+	end
+
+    if J.IsPushing(bot) and #nEnemyHeroes == 0 then
+		local nLane = LANE_MID
+		if bot:GetActiveMode() == BOT_MODE_PUSH_TOWER_TOP then nLane = LANE_TOP end
+		if bot:GetActiveMode() == BOT_MODE_PUSH_TOWER_BOT then nLane = LANE_BOT end
+
+		local vLaneFrontLocation = GetLaneFrontLocation(GetTeam(), nLane, 0)
+		if GetUnitToLocationDistance(bot, vLaneFrontLocation) > 1200 then
+			if bot:IsFacingLocation(vLaneFrontLocation, 45) and IsLocationPassable(vLaneFrontLocation) then
+				return BOT_ACTION_DESIRE_HIGH, vLaneFrontLocation
+			end
+		end
+    end
+
+    if J.IsDefending(bot) and #nEnemyHeroes == 0 then
+		local nLane = LANE_MID
+		if bot:GetActiveMode() == BOT_MODE_DEFEND_TOWER_TOP then nLane = LANE_TOP end
+		if bot:GetActiveMode() == BOT_MODE_DEFEND_TOWER_BOT then nLane = LANE_BOT end
+
+		local vLaneFrontLocation = GetLaneFrontLocation(GetTeam(), nLane, 0)
+		if GetUnitToLocationDistance(bot, vLaneFrontLocation) > 1200 then
+			if bot:IsFacingLocation(vLaneFrontLocation, 45) and IsLocationPassable(vLaneFrontLocation) then
+				return BOT_ACTION_DESIRE_HIGH, vLaneFrontLocation
+			end
+		end
+    end
+
+	if J.IsLaning(bot) and J.IsInLaningPhase() and DotaTime() > 0 then
+		local vLaneFrontLocation = GetLaneFrontLocation(GetTeam(), bot:GetAssignedLane(), 0)
+		local nInRangeEnemy = J.GetEnemiesNearLoc(vLaneFrontLocation, 1200)
+		if GetUnitToLocationDistance(bot, vLaneFrontLocation) > 1200 and #nInRangeEnemy <= 1 then
+			if bot:IsFacingLocation(vLaneFrontLocation, 45) and IsLocationPassable(vLaneFrontLocation) then
+				return BOT_ACTION_DESIRE_HIGH, vLaneFrontLocation
+			end
+		end
+	end
+
+	if J.IsDoingRoshan(bot) then
+		local vRoshanLocation = J.GetCurrentRoshanLocation()
+		if GetUnitToLocationDistance(bot, vRoshanLocation) > 1200 and #nEnemyHeroes <= 1 then
+			if bot:IsFacingLocation(vRoshanLocation, 45) and IsLocationPassable(vRoshanLocation) then
+				return BOT_ACTION_DESIRE_HIGH, vRoshanLocation
+			end
+		end
+	end
+
+	if J.IsDoingTormentor(bot) then
+		local vTormentorLocation = J.GetTormentorLocation(GetTeam())
+		if GetUnitToLocationDistance(bot, vTormentorLocation) > 1200 and #nEnemyHeroes <= 1 then
+			if bot:IsFacingLocation(vTormentorLocation, 45) and IsLocationPassable(vTormentorLocation) then
+				return BOT_ACTION_DESIRE_HIGH, vTormentorLocation
+			end
 		end
 	end
 

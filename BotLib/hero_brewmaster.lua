@@ -19,13 +19,82 @@ local HeroBuild = {
     ['pos_1'] = {
         [1] = {
             ['talent'] = {
-                [1] = {},
+				[1] = {
+					['t25'] = {0, 10},
+					['t20'] = {10, 0},
+					['t15'] = {0, 10},
+					['t10'] = {10, 0},
+				}
             },
             ['ability'] = {
-                [1] = {},
+                [1] = {1,2,2,3,3,6,3,3,1,2,6,2,1,1,6},
             },
-            ['buy_list'] = {},
-            ['sell_list'] = {},
+            ['buy_list'] = {
+                "item_double_branches",
+				"item_double_circlet",
+                "item_quelling_blade",
+				"item_tango",
+			
+				"item_magic_wand",
+				"item_power_treads",
+                "item_radiance",--
+                "item_manta",--
+                "item_harpoon",--
+				"item_black_king_bar",--
+                "item_aghanims_shard",
+                "item_skadi",--
+                "item_moon_shard",
+                "item_ultimate_scepter_2",
+                "item_heart",--
+			},
+            ['sell_list'] = {
+                "item_quelling_blade", "item_manta",
+                "item_circlet", "item_harpoon",
+                "item_circlet", "item_black_king_bar",
+				"item_magic_wand", "item_skadi",
+                "item_power_treads", "item_heart",
+			},
+        },
+        [2] = {
+            ['talent'] = {
+				[1] = {
+					['t25'] = {0, 10},
+					['t20'] = {10, 0},
+					['t15'] = {0, 10},
+					['t10'] = {10, 0},
+				}
+            },
+            ['ability'] = {
+                [1] = {1,2,2,3,3,6,3,3,1,2,6,2,1,1,6},
+            },
+            ['buy_list'] = {
+                "item_double_branches",
+				"item_double_circlet",
+                "item_quelling_blade",
+				"item_tango",
+			
+				"item_magic_wand",
+                "item_null_talisman",
+                "item_wraith_band",
+				"item_power_treads",
+                "item_echo_sabre",
+                "item_manta",--
+				"item_black_king_bar",--
+                "item_harpoon",--
+                "item_aghanims_shard",
+                "item_satanic",--
+                "item_skadi",--
+                "item_moon_shard",
+                "item_ultimate_scepter_2",
+                "item_abyssal_blade",--
+			},
+            ['sell_list'] = {
+                "item_quelling_blade", "item_manta",
+                "item_wraith_band", "item_black_king_bar",
+                "item_null_talisman", "item_satanic",
+				"item_magic_wand", "item_skadi",
+                "item_power_treads", "item_abyssal_blade",
+			},
         },
     },
     ['pos_2'] = {
@@ -143,7 +212,7 @@ local LiquidCourageDesire, LiquidCourageTarget
 local PrimalCompanionDesire
 local PrimalSplitDesire
 
-local drunkenBrawlerState = 1
+local drunkenBrawlerState, fDrunkenBrawlerTime = 1, -9999
 
 local bAttacking = false
 local botTarget, botHP
@@ -166,14 +235,6 @@ function X.SkillsComplement()
     botTarget = J.GetProperTarget(bot)
     nAllyHeroes = bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE)
     nEnemyHeroes = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
-
-    DrunkenBrawlerDesire, State = X.ConsiderDrunkenBrawler()
-    if DrunkenBrawlerDesire > 0 then
-        if drunkenBrawlerState ~= State then
-            bot:Action_UseAbility(DrunkenBrawler)
-            drunkenBrawlerState = (drunkenBrawlerState % 3) + 1
-        end
-    end
 
     LiquidCourageDesire, LiquidCourageTarget = X.ConsiderLiquidCourage()
     if LiquidCourageDesire > 0 then
@@ -206,6 +267,16 @@ function X.SkillsComplement()
     if PrimalCompanionDesire > 0 then
         bot:Action_UseAbility(PrimalSplit)
         return
+    end
+
+    DrunkenBrawlerDesire, State = X.ConsiderDrunkenBrawler()
+    if DrunkenBrawlerDesire > 0 then
+        if drunkenBrawlerState ~= State and DotaTime() > fDrunkenBrawlerTime + 0.3 then
+            bot:Action_UseAbility(DrunkenBrawler)
+            drunkenBrawlerState = (drunkenBrawlerState % 3) + 1
+            fDrunkenBrawlerTime = DotaTime()
+            return
+        end
     end
 end
 
@@ -585,18 +656,19 @@ function X.ConsiderPrimalSplit()
 
     local nInRangeAlly = J.GetAlliesNearLoc(bot:GetLocation(), 1200)
     local nInRangeEnemy = J.GetEnemiesNearLoc(bot:GetLocation(), 1200)
+    local bIsCarry = J.GetPosition(bot) == 1
 
-    if botHP < 0.33 and #nInRangeEnemy >= 2 and #nInRangeAlly <=1 then
+    if botHP < 0.33 and #nInRangeEnemy >= 2 and #nInRangeAlly <=1 and not bIsCarry then
         return BOT_ACTION_DESIRE_HIGH
     end
 
-	if J.IsInTeamFight(bot, 1200) then
+	if J.IsInTeamFight(bot, 1200) and not bIsCarry then
         if #nInRangeEnemy >= 2 or botHP < 0.25 then
 			return BOT_ACTION_DESIRE_HIGH
         end
 	end
 
-    if J.IsGoingOnSomeone(bot) then
+    if J.IsGoingOnSomeone(bot) and not bIsCarry then
 		if  J.IsValidHero(botTarget)
         and J.CanBeAttacked(botTarget)
         and J.IsInRange(bot, botTarget, 800)

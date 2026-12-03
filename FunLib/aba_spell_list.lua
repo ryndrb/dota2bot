@@ -1186,6 +1186,27 @@ X['SpellsMap'] = {
         sub     = nil
     },
     {
+        name    = 'beastmaster_summon_thunderhide',
+        owner   = 'npc_dota_hero_beastmaster',
+        type    = X.SPELL_AGHANIMS_SCEPTER,
+        banned  = true,
+        weight  = 1.0,
+        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
+        tags    = {
+            ['carry']     = 0,
+            ['disabler']  = 0,
+            ['durable']   = 0,
+            ['escape']    = 0,
+            ['initiator'] = 0,
+            ['jungler']   = 0,
+            ['nuker']     = 0,
+            ['support']   = 0,
+            ['pusher']    = 0,
+            ['healer']    = 0,
+        },
+        sub     = nil
+    },
+    {
         name    = 'beastmaster_primal_roar',
         owner   = 'npc_dota_hero_beastmaster',
         type    = X.SPELL_TYPE_ULTIMATE,
@@ -2026,6 +2047,27 @@ X['SpellsMap'] = {
         sub     = nil
     },
     {
+        name    = 'chaos_knight_armageddon',
+        owner   = 'npc_dota_hero_chaos_knight',
+        type    = X.SPELL_TYPE_INNATE,
+        banned  = true,
+        weight  = 1.0,
+        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
+        tags    = {
+            ['carry']     = 0,
+            ['disabler']  = 0,
+            ['durable']   = 0,
+            ['escape']    = 0,
+            ['initiator'] = 0,
+            ['jungler']   = 0,
+            ['nuker']     = 0,
+            ['support']   = 0,
+            ['pusher']    = 0,
+            ['healer']    = 0,
+        },
+        sub     = nil
+    },
+    {
         name    = 'chaos_knight_chaos_bolt',
         owner   = 'npc_dota_hero_chaos_knight',
         type    = X.SPELL_TYPE_BASIC,
@@ -2110,6 +2152,27 @@ X['SpellsMap'] = {
         sub     = nil
     },
     {
+        name    = 'chen_zealot',
+        owner   = 'npc_dota_hero_chen',
+        type    = X.SPELL_TYPE_INNATE,
+        banned  = true,
+        weight  = 1.0,
+        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
+        tags    = {
+            ['carry']     = 0,
+            ['disabler']  = 0,
+            ['durable']   = 0,
+            ['escape']    = 0,
+            ['initiator'] = 0,
+            ['jungler']   = 0,
+            ['nuker']     = 0,
+            ['support']   = 0,
+            ['pusher']    = 0,
+            ['healer']    = 0,
+        },
+        sub     = nil
+    },
+    {
         name    = 'chen_penitence',
         owner   = 'npc_dota_hero_chen',
         type    = X.SPELL_TYPE_BASIC,
@@ -2176,27 +2239,6 @@ X['SpellsMap'] = {
         name    = 'chen_summon_convert',
         owner   = 'npc_dota_hero_chen',
         type    = X.SPELL_TYPE_BASIC,
-        banned  = true,
-        weight  = 1.0,
-        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
-        tags    = {
-            ['carry']     = 0,
-            ['disabler']  = 0,
-            ['durable']   = 0,
-            ['escape']    = 0,
-            ['initiator'] = 0,
-            ['jungler']   = 0,
-            ['nuker']     = 0,
-            ['support']   = 0,
-            ['pusher']    = 0,
-            ['healer']    = 0,
-        },
-        sub     = nil
-    },
-    {
-        name    = 'chen_zealot',
-        owner   = 'npc_dota_hero_chen',
-        type    = X.SPELL_TYPE_INNATE,
         banned  = true,
         weight  = 1.0,
         roles   = { melee=0, range=0, rightclicker=0, caster=0 },
@@ -2997,6 +3039,27 @@ X['SpellsMap'] = {
         type    = X.SPELL_TYPE_BASIC,
         banned  = true,
         weight  = 0.8,
+        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
+        tags    = {
+            ['carry']     = 0,
+            ['disabler']  = 0,
+            ['durable']   = 0,
+            ['escape']    = 0,
+            ['initiator'] = 0,
+            ['jungler']   = 0,
+            ['nuker']     = 0,
+            ['support']   = 0,
+            ['pusher']    = 0,
+            ['healer']    = 0,
+        },
+        sub     = nil
+    },
+    {
+        name    = 'dazzle_through_the_realm',
+        owner   = 'npc_dota_hero_dazzle',
+        type    = X.SPELL_TYPE_BASIC,
+        banned  = true,
+        weight  = 1.0,
         roles   = { melee=0, range=0, rightclicker=0, caster=0 },
         tags    = {
             ['carry']     = 0,
@@ -4465,9 +4528,9 @@ X['SpellsMap'] = {
         name    = 'faceless_void_time_walk',
         owner   = 'npc_dota_hero_faceless_void',
         type    = X.SPELL_TYPE_BASIC,
-        banned  = true,
+        banned  = false,
         weight  = 0.5,
-        roles   = { melee=1, range=1, rightclicker=0, caster=0 },
+        roles   = { melee=1, range=1, rightclicker=1, caster=1 },
         tags    = {
             ['carry']     = 1,
             ['disabler']  = 0,
@@ -4674,17 +4737,17 @@ X['SpellsMap'] = {
     {
         name    = 'furion_curse_of_the_forest',
         owner   = 'npc_dota_hero_furion',
-        type    = X.SPELL_AGHANIMS_SCEPTER,
-        banned  = true,
+        type    = X.SPELL_AGHANIMS_SHARD,
+        banned  = false,
         weight  = 0.3,
-        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
+        roles   = { melee=1, range=1, rightclicker=1, caster=0 },
         tags    = {
-            ['carry']     = 0,
+            ['carry']     = 3,
             ['disabler']  = 0,
             ['durable']   = 0,
             ['escape']    = 0,
             ['initiator'] = 0,
-            ['jungler']   = 0,
+            ['jungler']   = 1,
             ['nuker']     = 0,
             ['support']   = 0,
             ['pusher']    = 0,
@@ -5767,7 +5830,7 @@ X['SpellsMap'] = {
         name    = 'juggernaut_swift_slash',
         owner   = 'npc_dota_hero_juggernaut',
         type    = X.SPELL_AGHANIMS_SCEPTER,
-        banned  = false,
+        banned  = true,
         weight  = 1.0,
         roles   = { melee=1, range=0, rightclicker=1, caster=0 },
         tags    = {
@@ -6693,7 +6756,7 @@ X['SpellsMap'] = {
         type    = X.SPELL_AGHANIMS_SCEPTER,
         banned  = false,
         weight  = 0.2,
-        roles   = { melee=1, range=0, rightclicker=0, caster=1 },
+        roles   = { melee=1, range=0, rightclicker=1, caster=1 },
         tags    = {
             ['carry']     = 0,
             ['disabler']  = 0,
@@ -7360,6 +7423,27 @@ X['SpellsMap'] = {
         sub     = nil
     },
     {
+        name    = 'lone_druid_spirit_bear_summon_druid',
+        owner   = 'npc_dota_hero_lone_druid',
+        type    = X.SPELL_AGHANIMS_SCEPTER,
+        banned  = true,
+        weight  = 1.0,
+        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
+        tags    = {
+            ['carry']     = 0,
+            ['disabler']  = 0,
+            ['durable']   = 0,
+            ['escape']    = 0,
+            ['initiator'] = 0,
+            ['jungler']   = 0,
+            ['nuker']     = 0,
+            ['support']   = 0,
+            ['pusher']    = 0,
+            ['healer']    = 0,
+        },
+        sub     = nil
+    },
+    {
         name    = 'luna_lucent_beam',
         owner   = 'npc_dota_hero_luna',
         type    = X.SPELL_TYPE_BASIC,
@@ -7466,6 +7550,27 @@ X['SpellsMap'] = {
     },
     {
         name    = 'lycan_apex_predator',
+        owner   = 'npc_dota_hero_lycan',
+        type    = X.SPELL_TYPE_INNATE,
+        banned  = true,
+        weight  = 1.0,
+        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
+        tags    = {
+            ['carry']     = 0,
+            ['disabler']  = 0,
+            ['durable']   = 0,
+            ['escape']    = 0,
+            ['initiator'] = 0,
+            ['jungler']   = 0,
+            ['nuker']     = 0,
+            ['support']   = 0,
+            ['pusher']    = 0,
+            ['healer']    = 0,
+        },
+        sub     = nil
+    },
+    {
+        name    = 'lycan_pack_hunter',
         owner   = 'npc_dota_hero_lycan',
         type    = X.SPELL_TYPE_INNATE,
         banned  = true,
@@ -8179,6 +8284,27 @@ X['SpellsMap'] = {
         sub     = nil
     },
     {
+        name    = 'meepo_fling',
+        owner   = 'npc_dota_hero_meepo',
+        type    = X.SPELL_TYPE_BASIC,
+        banned  = true,
+        weight  = 1.0,
+        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
+        tags    = {
+            ['carry']     = 0,
+            ['disabler']  = 0,
+            ['durable']   = 0,
+            ['escape']    = 0,
+            ['initiator'] = 0,
+            ['jungler']   = 0,
+            ['nuker']     = 0,
+            ['support']   = 0,
+            ['pusher']    = 0,
+            ['healer']    = 0,
+        },
+        sub     = nil
+    },
+    {
         name    = 'meepo_megameepo',
         owner   = 'npc_dota_hero_meepo',
         type    = X.SPELL_AGHANIMS_SCEPTER,
@@ -8223,7 +8349,7 @@ X['SpellsMap'] = {
     {
         name    = 'meepo_divided_we_stand',
         owner   = 'npc_dota_hero_meepo',
-        type    = X.SPELL_TYPE_BASIC,
+        type    = X.SPELL_TYPE_ULTIMATE,
         banned  = true,
         weight  = 1.0,
         roles   = { melee=0, range=0, rightclicker=0, caster=0 },
@@ -8622,7 +8748,7 @@ X['SpellsMap'] = {
     {
         name    = 'morphling_replicate',
         owner   = 'npc_dota_hero_morphling',
-        type    = X.SPELL_TYPE_BASIC,
+        type    = X.SPELL_TYPE_ULTIMATE,
         banned  = true,
         weight  = 1.0,
         roles   = { melee=0, range=0, rightclicker=0, caster=0 },
@@ -9418,6 +9544,27 @@ X['SpellsMap'] = {
         sub     = nil
     },
     {
+        name    = 'nyx_assassin_scarab_metabolism',
+        owner   = 'npc_dota_hero_nyx_assassin',
+        type    = X.SPELL_TYPE_INNATE,
+        banned  = true,
+        weight  = 1.0,
+        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
+        tags    = {
+            ['carry']     = 0,
+            ['disabler']  = 0,
+            ['durable']   = 0,
+            ['escape']    = 0,
+            ['initiator'] = 0,
+            ['jungler']   = 0,
+            ['nuker']     = 0,
+            ['support']   = 0,
+            ['pusher']    = 0,
+            ['healer']    = 0,
+        },
+        sub     = nil
+    },
+    {
         name    = 'nyx_assassin_impale',
         owner   = 'npc_dota_hero_nyx_assassin',
         type    = X.SPELL_TYPE_BASIC,
@@ -9778,7 +9925,7 @@ X['SpellsMap'] = {
         name    = 'ogre_magi_multicast',
         owner   = 'npc_dota_hero_ogre_magi',
         type    = X.SPELL_TYPE_ULTIMATE,
-        banned  = false,
+        banned  = true,
         weight  = 1.0,
         roles   = { melee=1, range=1, rightclicker=1, caster=1 },
         tags    = {
@@ -10111,7 +10258,7 @@ X['SpellsMap'] = {
         sub     = nil
     },
     {
-        name    = 'pangolier_luckyshot',
+        name    = 'pangolier_lucky_shot',
         owner   = 'npc_dota_hero_pangolier',
         type    = X.SPELL_TYPE_BASIC,
         banned  = false,
@@ -10620,7 +10767,7 @@ X['SpellsMap'] = {
         type    = X.SPELL_TYPE_ULTIMATE,
         banned  = false,
         weight  = 0.1,
-        roles   = { melee=1, range=1, rightclicker=1, caster=1 },
+        roles   = { melee=1, range=1, rightclicker=0, caster=1 },
         tags    = {
             ['carry']     = 0,
             ['disabler']  = 0,
@@ -12111,7 +12258,7 @@ X['SpellsMap'] = {
         type    = X.SPELL_TYPE_ULTIMATE,
         banned  = false,
         weight  = 0.4,
-        roles   = { melee=1, range=1, rightclicker=0, caster=1 },
+        roles   = { melee=1, range=0, rightclicker=0, caster=1 },
         tags    = {
             ['carry']     = 0,
             ['disabler']  = 0,
@@ -15319,6 +15466,27 @@ X['SpellsMap'] = {
         sub     = nil
     },
     {
+        name    = 'undying_bite',
+        owner   = 'npc_dota_hero_undying',
+        type    = X.SPELL_AGHANIMS_SHARD,
+        banned  = false,
+        weight  = 0.7,
+        roles   = { melee=1, range=0, rightclicker=1, caster=0 },
+        tags    = {
+            ['carry']     = 1,
+            ['disabler']  = 1,
+            ['durable']   = 1,
+            ['escape']    = 0,
+            ['initiator'] = 1,
+            ['jungler']   = 0,
+            ['nuker']     = 0,
+            ['support']   = 0,
+            ['pusher']    = 0,
+            ['healer']    = 0,
+        },
+        sub     = nil
+    },
+    {
         name    = 'undying_flesh_golem',
         owner   = 'npc_dota_hero_undying',
         type    = X.SPELL_TYPE_ULTIMATE,
@@ -16230,6 +16398,27 @@ X['SpellsMap'] = {
         roles   = { melee=1, range=1, rightclicker=1, caster=0 },
         tags    = {
             ['carry']     = 3,
+            ['disabler']  = 0,
+            ['durable']   = 0,
+            ['escape']    = 0,
+            ['initiator'] = 0,
+            ['jungler']   = 0,
+            ['nuker']     = 0,
+            ['support']   = 0,
+            ['pusher']    = 0,
+            ['healer']    = 0,
+        },
+        sub     = nil
+    },
+    {
+        name    = 'weaver_time_lapse_ally',
+        owner   = 'npc_dota_hero_weaver',
+        type    = X.SPELL_TYPE_BASIC,
+        banned  = false,
+        weight  = 0.4,
+        roles   = { melee=0, range=0, rightclicker=0, caster=0 },
+        tags    = {
+            ['carry']     = 0,
             ['disabler']  = 0,
             ['durable']   = 0,
             ['escape']    = 0,

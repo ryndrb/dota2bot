@@ -37,7 +37,7 @@ end
 
 function GetDesireRaw()
     local nTormentorSpawnInterval = J.IsModeTurbo() and 5 or 10
-    local nTormentorSpawnTime = J.IsModeTurbo() and 10 or 20
+    local nTormentorSpawnTime = J.IsModeTurbo() and 7.5 or 15
 
     if DotaTime() < nTormentorSpawnTime * 60 then return BOT_MODE_DESIRE_NONE end
 

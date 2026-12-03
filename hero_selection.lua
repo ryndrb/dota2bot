@@ -18,6 +18,7 @@ local matchups = require( GetScriptDirectory()..'/Buff/script/matchups_data' )
 local U    = require( GetScriptDirectory()..'/FunLib/lua_util' )
 local N    = require( GetScriptDirectory()..'/FunLib/bot_names' )
 local Role = require( GetScriptDirectory()..'/FunLib/aba_role' )
+local SPL = require( GetScriptDirectory()..'/FunLib/aba_spell_list' )
 local Chat = require( GetScriptDirectory()..'/FunLib/aba_chat' )
 local HeroSet = {}
 														-- role bias	                    -- bot "quality"
@@ -30,11 +31,11 @@ local sHeroList = {										-- pos    1,   2,   3,   4,   5
 	{name = 'npc_dota_hero_arc_warden', 				role = {100, 100,   0,   0,   0},	quality = 1.4 },
 	{name = 'npc_dota_hero_axe',	 					role = {  0, 100, 100,   0,   0},	quality = 1.3 },
 	{name = 'npc_dota_hero_bane', 						role = {  0,  80,   0, 100, 100},	quality = 1.3 },
-	{name = 'npc_dota_hero_batrider', 					role = {  0,  90,  85, 100, 100},	quality = 1.0 },
+	{name = 'npc_dota_hero_batrider', 					role = { 85,  90,  85, 100, 100},	quality = 1.0 },
 	{name = 'npc_dota_hero_beastmaster', 				role = { 90, 100, 100,   0,   0},	quality = 1.4 },
 	{name = 'npc_dota_hero_bloodseeker', 				role = {100,  95,  90,   0,   0},	quality = 1.4 },
 	{name = 'npc_dota_hero_bounty_hunter', 				role = { 80, 100,  95, 100, 100},	quality = 1.3 },
-	{name = 'npc_dota_hero_brewmaster', 				role = {  0,   0, 100,   0,   0},	quality = 1.1 },
+	{name = 'npc_dota_hero_brewmaster', 				role = { 90,   0, 100,   0,   0},	quality = 1.1 },
 	{name = 'npc_dota_hero_bristleback', 				role = { 95,  85, 100,   0,   0},	quality = 1.4 },
 	{name = 'npc_dota_hero_broodmother', 				role = { 90,  95, 100,   0,   0},	quality = 1.2 },
 	{name = 'npc_dota_hero_centaur', 					role = {  0,  85, 100,   0,   0},	quality = 1.3 },
@@ -469,6 +470,10 @@ function Think()
 									end
 
 									if score > 0 then score = score * (hero.role[pos] / 100) end
+
+									-- favor range/melee lanes
+									score = score + GetPartnerFactor(pos, sName)
+
 									break
 								end
 							end
@@ -655,6 +660,37 @@ function X.GetRoleTagsNudge(nOwnTeam, sName, pos)
 	end
 
 	return compNudge
+end
+
+local function IsRanged(sHeroName)
+	return Role['hero_roles'][sHeroName]['other']['ranged'] == 1
+end
+
+function GetPartnerFactor(pos, sConsideringHero)
+	if pos == 2 then return 0 end
+
+	local nPartner = { [1] = 5, [3] = 4, [4] = 3, [5] = 1 }
+	if nPartner[pos] then
+		local nIndex = -1
+		if     nPartner[pos] == 1 then nIndex = 3
+		elseif nPartner[pos] == 3 then nIndex = 2
+		elseif nPartner[pos] == 4 then nIndex = 5
+		elseif nPartner[pos] == 5 then nIndex = 4
+		end
+
+		local bIsRangeMe = IsRanged(sConsideringHero)
+		for i, id in pairs(GetTeamPlayers(GetTeam())) do
+			local sName_ = GetSelectedHeroName(id)
+			if sName_ ~= nil and i == nIndex then
+				local bIsRangePartner = false
+				for _, h in pairs(sHeroList) do if h.name == sName_ then bIsRangePartner = IsRanged(sName_) end end
+
+				return (bIsRangeMe == bIsRangePartner) and 0.5 or 2.0
+			end
+		end
+	end
+
+	return 0
 end
 
 function GetBotNames()

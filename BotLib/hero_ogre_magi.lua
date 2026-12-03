@@ -172,19 +172,21 @@ local HeroBuild = {
 			
 				"item_magic_wand",
 				"item_tranquil_boots",
-				"item_aether_lens",
 				"item_hand_of_midas",
-				"item_boots_of_bearing",--
+				"item_ancient_janggo",
 				"item_aghanims_shard",
+				"item_force_staff",
 				"item_assault",--
 				"item_octarine_core",--
+				"item_boots_of_bearing",--
 				"item_sheepstick",--
+				"item_caduceus",--
+				"item_moon_shard",
 				"item_heart",--
 				"item_ultimate_scepter_2",
-				"item_moon_shard",
 			},
             ['sell_list'] = {
-				"item_magic_wand", "item_sheepstick",
+				"item_magic_wand", "item_octarine_core",
 				"item_hand_of_midas", "item_heart",
 			},
         },
@@ -210,19 +212,21 @@ local HeroBuild = {
 			
 				"item_magic_wand",
 				"item_arcane_boots",
-				"item_aether_lens",
 				"item_hand_of_midas",
-				"item_guardian_greaves",--
+				"item_mekansm",
 				"item_aghanims_shard",
+				"item_force_staff",
 				"item_assault",--
 				"item_octarine_core",--
+				"item_guardian_greaves",--
 				"item_sheepstick",--
+				"item_caduceus",--
+				"item_moon_shard",
 				"item_heart",--
 				"item_ultimate_scepter_2",
-				"item_moon_shard",
 			},
             ['sell_list'] = {
-				"item_magic_wand", "item_sheepstick",
+				"item_magic_wand", "item_octarine_core",
 				"item_hand_of_midas", "item_heart",
 			},
         },

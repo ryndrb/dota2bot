@@ -166,15 +166,15 @@ local Poof              = bot:GetAbilityByName('meepo_poof')
 -- local Ransack           = bot:GetAbilityByName('meepo_ransack')
 local Dig               = bot:GetAbilityByName('meepo_petrify')
 local MegaMeepo         = bot:GetAbilityByName('meepo_megameepo')
-local MegaMeepoFling    = bot:GetAbilityByName('meepo_megameepo_fling')
--- local DivideWeStand     = bot:GetAbilityByName('meepo_divided_we_stand')
+local Fling             = bot:GetAbilityByName('meepo_fling')
+local DivideWeStand     = bot:GetAbilityByName('meepo_divided_we_stand')
 
 local EarthBindDesire, EarthBindLocation
 local PoofDesire, PoofTarget
 local DigDesire
 local MegaMeepoDesire
-local MegaMeepoFlingDesire, MegaMeepoFlingFlingTarget
-
+local FlingDesire, FlingLocation
+local DivideWeStandDesire, DivideWeStandTarget
 local Meepos = {}
 
 local bAttacking = false
@@ -190,7 +190,8 @@ function X.SkillsComplement()
     Poof              = bot:GetAbilityByName('meepo_poof')
     Dig               = bot:GetAbilityByName('meepo_petrify')
     MegaMeepo         = bot:GetAbilityByName('meepo_megameepo')
-    MegaMeepoFling    = bot:GetAbilityByName('meepo_megameepo_fling')
+    Fling             = bot:GetAbilityByName('meepo_fling')
+    DivideWeStand     = bot:GetAbilityByName('meepo_divided_we_stand')
 
     bAttacking = J.IsAttacking(bot)
     botHP = J.GetHP(bot)
@@ -231,9 +232,16 @@ function X.SkillsComplement()
         return
     end
 
-    MegaMeepoFlingDesire, MegaMeepoFlingFlingTarget = X.ConsiderMegaMeepoFling()
-    if MegaMeepoFlingDesire > 0 then
-        bot:Action_UseAbilityOnEntity(MegaMeepoFling, MegaMeepoFlingFlingTarget)
+    if J.CanCastAbility(Fling) and FlingLocation then
+        bot:Action_UseAbilityOnLocation(Fling, FlingLocation)
+        return
+    end
+
+    FlingLocation = nil
+
+    DivideWeStandDesire, DivideWeStandTarget = X.ConsiderDivideWeStand()
+    if DivideWeStandDesire > 0 then
+        bot:Action_UseAbilityOnEntity(DivideWeStand, DivideWeStandTarget)
         return
     end
 end
@@ -698,36 +706,167 @@ function X.ConsiderMegaMeepo()
     return BOT_ACTION_DESIRE_NONE
 end
 
-function X.ConsiderMegaMeepoFling()
-    if not J.CanCastAbility(MegaMeepoFling) then
-        return BOT_ACTION_DESIRE_NONE, nil
+-- function X.ConsiderMegaMeepoFling()
+--     if not J.CanCastAbility(MegaMeepoFling) then
+--         return BOT_ACTION_DESIRE_NONE, nil
+--     end
+
+--     local nCastRange = MegaMeepoFling:GetCastRange()
+
+--     if J.IsGoingOnSomeone(bot) then
+--         if J.IsValidHero(botTarget)
+--         and J.CanBeAttacked(botTarget)
+--         and J.CanCastOnTargetAdvanced(botTarget)
+--         and GetUnitToLocationDistance(botTarget, J.GetEnemyFountain()) > 1200
+--         and J.IsChasingTarget(bot, botTarget)
+--         and J.IsInRange(bot, botTarget, nCastRange)
+--         and not J.IsInRange(bot, botTarget, bot:GetAttackRange() + 200)
+--         and not J.IsMeepoClone(bot)
+--         and not botTarget:HasModifier('modifier_abaddon_borrowed_time')
+--         and not botTarget:HasModifier('modifier_faceless_void_chronosphere_freeze')
+--         then
+--             local nInRangeAlly = J.GetAlliesNearLoc(botTarget:GetLocation(), 800)
+--             local nInRangeEnemy = J.GetEnemiesNearLoc(botTarget:GetLocation(), 800)
+--             if #nInRangeAlly + 1 >= #nInRangeEnemy then
+--                 return BOT_ACTION_DESIRE_HIGH, botTarget
+--             end
+--         end
+--     end
+
+--     local nEnemyCreeps = bot:GetNearbyCreeps(nCastRange, true)
+--     if J.IsValid(nEnemyCreeps[1]) and J.CanCastOnTargetAdvanced(nEnemyCreeps[1]) and #nEnemyHeroes == 0 then
+--         return BOT_ACTION_DESIRE_HIGH, nEnemyCreeps[1]
+--     end
+
+--     return BOT_ACTION_DESIRE_NONE
+-- end
+
+function X.ConsiderDivideWeStand()
+    if not J.CanCastAbility(DivideWeStand) or Fling == nil then
+        return BOT_ACTION_DESIRE_NONE
     end
 
-    local nCastRange = MegaMeepoFling:GetCastRange()
+    local nCastRange = DivideWeStand:GetCastRange()
+    local nFlingRange = Fling:GetSpecialValueInt('range')
+    local nFlingDamage = Fling:GetSpecialValueInt('fling_damage')
+    local nFlingSpeed = Fling:GetSpecialValueInt('fling_movespeed')
 
-    if J.IsGoingOnSomeone(bot) then
-        if J.IsValidHero(botTarget)
-        and J.CanBeAttacked(botTarget)
-        and J.CanCastOnTargetAdvanced(botTarget)
-        and GetUnitToLocationDistance(botTarget, J.GetEnemyFountain()) > 1200
-        and J.IsChasingTarget(bot, botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-        and not J.IsInRange(bot, botTarget, bot:GetAttackRange() + 200)
-        and not J.IsMeepoClone(bot)
-        and not botTarget:HasModifier('modifier_abaddon_borrowed_time')
-        and not botTarget:HasModifier('modifier_faceless_void_chronosphere_freeze')
-        then
-            local nInRangeAlly = J.GetAlliesNearLoc(botTarget:GetLocation(), 800)
-            local nInRangeEnemy = J.GetEnemiesNearLoc(botTarget:GetLocation(), 800)
-            if #nInRangeAlly + 1 >= #nInRangeEnemy then
-                return BOT_ACTION_DESIRE_HIGH, botTarget
+    local nAllyCreeps = bot:GetNearbyCreeps(Min(nCastRange, 1600), false)
+
+    if J.IsValid(nAllyCreeps[1]) then
+        for _, enemyHero in pairs(nEnemyHeroes) do
+            if  J.IsValidHero(enemyHero)
+            and J.CanBeAttacked(enemyHero)
+            and J.IsInRange(bot, enemyHero, nFlingRange)
+            and not J.IsSuspiciousIllusion(enemyHero)
+            then
+                local eta = (GetUnitToUnitDistance(bot, enemyHero) / nFlingSpeed)
+                if  J.WillKillTarget(enemyHero, nFlingDamage, DAMAGE_TYPE_MAGICAL, eta)
+                and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
+                and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
+                and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
+                and not enemyHero:HasModifier('modifier_oracle_false_promise_timer')
+                and not enemyHero:HasModifier('modifier_templar_assassin_refraction_absorb')
+                then
+                    FlingLocation = J.GetCorrectLoc(enemyHero, eta)
+                    return BOT_ACTION_DESIRE_HIGH, nAllyCreeps[1]
+                end
+
+                if J.IsRetreating(bot) and not J.IsRealInvisible(bot) then
+                    if  not J.IsDisabled(enemyHero)
+                    and bot:WasRecentlyDamagedByHero(enemyHero, 3.0)
+                    then
+                        if (J.IsDisabled(bot) and enemyHero:GetAttackTarget() == bot)
+                        or (J.IsChasingTarget(enemyHero, bot) and bot < 0.65)
+                        then
+                            FlingLocation = J.VectorTowards(enemyHero:GetLocation(), bot:GetLocation(), 150)
+                            return BOT_ACTION_DESIRE_HIGH, nAllyCreeps[1]
+                        end
+                    end
+                end
+            end
+        end
+
+        if J.IsGoingOnSomeone(bot) then
+            if  J.IsValidHero(botTarget)
+            and J.CanBeAttacked(botTarget)
+            and J.IsInRange(bot, botTarget, nFlingRange)
+            and J.IsChasingTarget(bot, botTarget)
+            and not J.IsInRange(bot, botTarget, nFlingRange / 2)
+            and not J.IsSuspiciousIllusion(botTarget)
+            and not J.IsDisabled(botTarget)
+            and not botTarget:HasModifier('modifier_faceless_void_chronosphere_freeze')
+            and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+            then
+                FlingLocation = J.VectorAway(bot:GetLocation(), botTarget:GetLocation(), 150)
+                return BOT_ACTION_DESIRE_HIGH, nAllyCreeps[1]
             end
         end
     end
 
-    local nEnemyCreeps = bot:GetNearbyCreeps(nCastRange, true)
-    if J.IsValid(nEnemyCreeps[1]) and J.CanCastOnTargetAdvanced(nEnemyCreeps[1]) and #nEnemyHeroes == 0 then
-        return BOT_ACTION_DESIRE_HIGH, nEnemyCreeps[1]
+    for _, allyHero in pairs(nAllyHeroes) do
+        if  J.IsValidHero(allyHero)
+        and bot ~= allyHero
+        and J.CanBeAttacked(allyHero)
+        and J.IsInRange(bot, allyHero, nCastRange)
+        and not J.IsSuspiciousIllusion(allyHero)
+        and not allyHero:HasModifier('modifier_abaddon_borrowed_time')
+        and not allyHero:HasModifier('modifier_necrolyte_reapers_scythe')
+        and not allyHero:IsChanneling()
+        and not allyHero:IsUsingAbility()
+        and not allyHero:IsCastingAbility()
+        and allyHero:GetCurrentActiveAbility() == nil
+        then
+            if not allyHero:IsMagicImmune() then
+                if J.IsStunProjectileIncoming(allyHero, 500)
+                or (not allyHero:HasModifier('modifier_sniper_assassinate') and J.IsWillBeCastUnitTargetSpell(allyHero, 500))
+                or (J.GetAttackProjectileDamageByRange(allyHero, 400) > allyHero:GetHealth())
+                then
+                    FlingLocation = bot:GetLocation()
+                    return BOT_ACTION_DESIRE_HIGH, allyHero
+                end
+            end
+
+            local allyHeroTarget = J.GetProperTarget(allyHero)
+            if J.IsGoingOnSomeone(allyHero) then
+                if  J.IsValidHero(allyHeroTarget)
+                and J.CanBeAttacked(allyHeroTarget)
+                and J.IsInRange(bot, allyHeroTarget, nFlingRange)
+                and not J.IsInRange(bot, allyHeroTarget, nFlingRange / 2)
+                and not J.IsSuspiciousIllusion(allyHeroTarget)
+                and not J.IsDisabled(allyHeroTarget)
+                and not allyHeroTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+                and not allyHero:HasModifier('modifier_faceless_void_chronosphere_freeze')
+                and not allyHero:HasModifier('modifier_legion_commander_duel')
+                and J.GetHP(allyHero) > 0.5
+                then
+                    local nInRangeAlly = J.GetAlliesNearLoc(allyHeroTarget:GetLocation(), 1200)
+                    local nInRangeEnemy = J.GetEnemiesNearLoc(allyHeroTarget:GetLocation(), 1200)
+                    local nEnemyTowers = allyHeroTarget:GetNearbyTowers(1200, false)
+                    if #nInRangeAlly >= #nInRangeEnemy and #nEnemyTowers == 0 then
+                        FlingLocation = allyHeroTarget:GetLocation()
+                        return BOT_ACTION_DESIRE_HIGH, allyHero
+                    end
+                end
+            end
+
+            if J.IsRetreating(allyHero) and not J.IsRealInvisible(allyHero) and allyHero:GetActiveModeDesire() > BOT_MODE_DESIRE_VERYHIGH then
+                for _, enemyHero in pairs(nEnemyHeroes) do
+                    if  J.IsValidHero(enemyHero)
+                    and J.IsInRange(allyHero, enemyHero, 800)
+                    and not J.IsSuspiciousIllusion(enemyHero)
+                    and not J.IsDisabled(enemyHero)
+                    and allyHero:WasRecentlyDamagedByHero(enemyHero, 2.0)
+                    and allyHero:IsFacingLocation(J.GetTeamFountain(), 45)
+                    then
+                        if J.IsDisabled(allyHero) or (J.IsChasingTarget(enemyHero, allyHero) and J.GetHP(allyHero) < 0.55) then
+                            FlingLocation = J.VectorTowards(allyHero:GetLocation(), J.GetTeamFountain(), nFlingRange)
+                            return BOT_ACTION_DESIRE_HIGH, allyHero
+                        end
+                    end
+                end
+            end
+        end
     end
 
     return BOT_ACTION_DESIRE_NONE

@@ -38,7 +38,7 @@ local HeroBuild = {
 			
 				"item_magic_wand",
 				"item_bracer",
-				"item_power_treads",
+				"item_phase_boots",
 				"item_armlet",
 				"item_yasha",
 				"item_black_king_bar",--
@@ -49,13 +49,12 @@ local HeroBuild = {
 				"item_ultimate_scepter_2",
 				"item_bloodthorn",--
 				"item_moon_shard",
-				"item_travel_boots_2",--
+				"item_berserkers_sabatons",--
 			},
             ['sell_list'] = {
 				"item_quelling_blade", "item_black_king_bar",
-				"item_magic_wand", "item_greater_crit",
-				"item_bracer", "item_satanic",
-				"item_armlet", "item_travel_boots_2",
+				"item_bracer", "item_greater_crit",
+				"item_magic_wand", "item_satanic",
 			},
         },
     },

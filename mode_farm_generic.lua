@@ -249,7 +249,7 @@ function GetDesireRaw()
 				elseif bot.farm.state == FARM_STATE__STACK then
 					return BOT_MODE_DESIRE_VERYHIGH + 0.04
 				else
-					return BOT_MODE_DESIRE_VERYHIGH
+					return math.floor((RemapValClamped(GetUnitToLocationDistance(bot, preferedCamp.location), 6400, 800, BOT_MODE_DESIRE_MODERATE, BOT_MODE_DESIRE_VERYHIGH)) * 40) / 40
 				end
 			end
 		end
@@ -309,6 +309,8 @@ function Think()
         end
 
 		if not bIsEnemyBuildingProblem then
+			bot.farm.location = vLaneFrontLocation_Enemy
+			bot.farm.state = FARM_STATE__NONE
 			bot:Action_MoveToLocation(vLaneFrontLocation_Enemy)
 			return
 		end
@@ -341,7 +343,8 @@ function Think()
 		if J.IsValid(farmTarget) then
 			local nEnemyTowers = bot:GetNearbyTowers(1600, true)
 			if J.IsValidBuilding(nEnemyTowers[1]) then
-				if nEnemyTowers[1]:GetAttackTarget() == bot or bot:WasRecentlyDamagedByTower(5.0) then
+				local vAttackLocation = J.VectorTowards(bot:GetLocation(), farmTarget:GetLocation(), GetUnitToUnitDistance(bot, farmTarget) - botAttackRange)
+				if nEnemyTowers[1]:GetAttackTarget() == bot or bot:WasRecentlyDamagedByTower(5.0) or GetUnitToLocationDistance(nEnemyTowers[1], vAttackLocation) <= 910 then
 					bot.farm.state = FARM_STATE__NONE
 					bot:Action_MoveToLocation(J.VectorAway(bot:GetLocation(), nEnemyTowers[1]:GetLocation(), 1600))
 					return

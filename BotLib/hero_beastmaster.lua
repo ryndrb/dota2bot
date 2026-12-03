@@ -122,18 +122,17 @@ local HeroBuild = {
                 "item_faerie_fire",
 			
 				"item_magic_wand",
-                "item_helm_of_the_dominator",
-				"item_boots",
+				"item_power_treads",
 				"item_blink",
-				"item_helm_of_the_overlord",--
+                "item_ultimate_scepter",
                 "item_crimson_guard",--
 				"item_black_king_bar",--
 				sUtilityItem,--
 				"item_aghanims_shard",
-                "item_ultimate_scepter",
-				"item_overwhelming_blink",--
+                "item_nullifier",--
 				"item_ultimate_scepter_2",
 				"item_moon_shard",
+				"item_overwhelming_blink",--
 				"item_travel_boots_2",--
 			},
             ['sell_list'] = {
@@ -236,12 +235,14 @@ local SummonRazorback   = bot:GetAbilityByName('beastmaster_summon_razorback')
 local SummonRaptors     = bot:GetAbilityByName('beastmaster_summon_raptor')
 local InnerBeast        = bot:GetAbilityByName('beastmaster_inner_beast')
 -- local DrumsOfSlom        = bot:GetAbilityByName('beastmaster_drums_of_slom')
+local SummonThunderide  = bot:GetAbilityByName('beastmaster_summon_thunderhide')
 local PrimalRoar        = bot:GetAbilityByName('beastmaster_primal_roar')
 
 local WildAxesDesire, WildAxesLocation
 local SummonRazorbackDesire
 local SummonRaptorsDesire
 local InnerBeastDesire
+local SummonThunderideDesire
 local PrimalRoarDesire, PrimalRoarTarget
 
 local BlinkRoarDesire, BlinkRoarTarget
@@ -259,6 +260,7 @@ function X.SkillsComplement()
     SummonRazorback   = bot:GetAbilityByName('beastmaster_summon_razorback')
     SummonRaptors     = bot:GetAbilityByName('beastmaster_summon_raptor')
     InnerBeast        = bot:GetAbilityByName('beastmaster_inner_beast')
+    SummonThunderide  = bot:GetAbilityByName('beastmaster_summon_thunderhide')
     PrimalRoar        = bot:GetAbilityByName('beastmaster_primal_roar')
 
     bAttacking = J.IsAttacking(bot)
@@ -287,6 +289,13 @@ function X.SkillsComplement()
     if PrimalRoarDesire > 0 then
         J.SetQueuePtToINT(bot, false)
         bot:ActionQueue_UseAbilityOnEntity(PrimalRoar, PrimalRoarTarget)
+        return
+    end
+
+    SummonThunderideDesire = X.ConsiderSummonThunderhide()
+    if SummonThunderideDesire > 0 then
+        J.SetQueuePtToINT(bot, false)
+        bot:ActionQueue_UseAbility(SummonThunderide)
         return
     end
 
@@ -654,6 +663,44 @@ function X.ConsiderInnerBeast()
         if  J.IsTormentor(botTarget)
         and J.IsInRange(bot, botTarget, 300)
         and bAttacking
+        then
+            return BOT_ACTION_DESIRE_HIGH
+        end
+    end
+
+    return BOT_ACTION_DESIRE_NONE
+end
+
+function X.ConsiderSummonThunderhide()
+    if not J.CanCastAbility(SummonThunderide) then
+        return BOT_ACTION_DESIRE_NONE
+    end
+
+    local hThunderhide = nil
+
+    local nUnitList = GetUnitList(UNIT_LIST_ALLIES)
+	for _, unit in pairs(nUnitList) do
+		if  J.IsValid(unit)
+        and unit:GetPlayerID() == bot:GetPlayerID()
+        and unit:GetUnitName() == 'npc_dota_beastmaster_thunderhide'
+        then
+			hThunderhide = unit
+			break
+		end
+	end
+
+    local nInRangeAlly = J.GetAlliesNearLoc(bot:GetLocation(), 1200)
+    local nInRangeEnemy = J.GetEnemiesNearLoc(bot:GetLocation(), 1200)
+
+    if  not hThunderhide
+    and not ((botHP < 0.2 and bot:WasRecentlyDamagedByAnyHero(2.0) or (J.IsRetreating(bot) and #nInRangeEnemy >= #nInRangeAlly + 1)))
+    then
+        return BOT_ACTION_DESIRE_HIGH
+    end
+
+    if hThunderhide then
+        if (J.GetHP(hThunderhide) < 0.25 and not bot:WasRecentlyDamagedByAnyHero(6.0))
+        or (GetUnitToUnitDistance(bot, hThunderhide) > 2000)
         then
             return BOT_ACTION_DESIRE_HIGH
         end

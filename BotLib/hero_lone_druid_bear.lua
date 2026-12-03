@@ -121,9 +121,11 @@ end
 
 local Return = bot:GetAbilityByName('lone_druid_spirit_bear_return')
 local SavageRoar = bot:GetAbilityByName('lone_druid_savage_roar_bear')
+local SummonLoneDruid = bot:GetAbilityByName('lone_druid_spirit_bear_summon_druid')
 
 local ReturnDesire
 local SavageRoarDesire
+local SummonLoneDruidDesire
 
 function X.SkillsComplement()
     bot = GetBot()
@@ -143,6 +145,12 @@ function X.SkillsComplement()
     end
 
     if J.CanNotUseAbility(bot) then return end
+
+    SummonLoneDruidDesire = X.ConsiderSummonLoneDruid()
+    if SummonLoneDruidDesire > 0 then
+        bot:Action_UseAbility(SummonLoneDruid)
+        return
+    end
 
     ReturnDesire = X.ConsiderReturn()
     if ReturnDesire > 0 then
@@ -224,6 +232,14 @@ function X.ConsiderSavageRoar()
 	end
 
     return BOT_ACTION_DESIRE_NONE
+end
+
+function X.ConsiderSummonLoneDruid()
+    if not J.CanCastAbility(SummonLoneDruid) then
+        return BOT_ACTION_DESIRE_NONE
+    end
+
+    return BOT_ACTION_DESIRE_HIGH
 end
 
 return X

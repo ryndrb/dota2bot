@@ -72,6 +72,31 @@ function X.Think(ownerBot, hMinionUnit)
 	end
 end
 
+X.ConsiderBrewLinkSpell['brewmaster_fire_pull'] = function (hMinionUnit, ability)
+
+    local nCastRange = ability:GetCastRange()
+    local nDamage = ability:GetSpecialValueInt('damage')
+
+    for _, enemyHero in pairs(nEnemyHeroes) do
+        if  J.IsValidHero(enemyHero)
+        and J.CanBeAttacked(enemyHero)
+        and J.IsInRange(bot, enemyHero, nCastRange + 300)
+        and J.CanCastOnTargetAdvanced(enemyHero)
+        and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
+        and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
+        and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
+        and not enemyHero:HasModifier('modifier_oracle_false_promise_timer')
+        then
+            local eta = (GetUnitToUnitDistance(hMinionUnit, enemyHero) / hMinionUnit:GetCurrentMovementSpeed())
+            if J.WillKillTarget(enemyHero, nDamage, DAMAGE_TYPE_PURE, eta) then
+                return BOT_ACTION_DESIRE_HIGH, enemyHero, SPELL_TARGET_TYPE_UNIT
+            end
+        end
+    end
+
+    return BOT_ACTION_DESIRE_NONE
+end
+
 X.ConsiderBrewLinkSpell['brewmaster_earth_hurl_boulder'] = function (hMinionUnit, ability)
 
     local nCastRange = ability:GetCastRange()

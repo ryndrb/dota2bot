@@ -31,6 +31,8 @@ function GetDesireRaw()
 	botAttackRange = bot:GetAttackRange()
 	botLocation = bot:GetLocation()
 
+	if bot.isInLanePhase == nil then bot.isInLanePhase = true end
+
 	if currentTime < 0
 	or not bot:IsAlive()
 	or J.IsGoingToRune(bot)
@@ -50,11 +52,6 @@ function GetDesireRaw()
 	or (botAssignedLane == LANE_MID and currentTime <= 6 * 60)
 	then
 		bot.isInLanePhase = true
-
-		if (bCore and ((#nInRangeEnemy == 0 or bot:HasModifier('modifier_tower_aura_bonus')) and not bot:WasRecentlyDamagedByAnyHero(5.0)) and not J.IsRetreating(bot)) then
-			return BOT_MODE_DESIRE_VERYHIGH - 0.01
-		end
-
 		return BOT_MODE_DESIRE_MODERATE - 0.05
 	end
 

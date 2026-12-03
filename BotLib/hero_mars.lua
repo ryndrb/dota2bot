@@ -104,16 +104,17 @@ local HeroBuild = {
 				"item_black_king_bar",--
 				"item_aghanims_shard",
 				"item_assault",--
-				"item_wind_waker",--
+				"item_octarine_core",--
 				"item_overwhelming_blink",--
-				"item_ultimate_scepter_2",
+				"item_wind_waker",--
 				"item_moon_shard",
-				"item_travel_boots_2",--
+				"item_ultimate_scepter_2",
 			},
             ['sell_list'] = {
 				"item_quelling_blade", "item_black_king_bar",
 				"item_magic_wand", "item_assault",
-				"item_soul_ring", "item_wind_waker",
+				"item_soul_ring", "item_octarine_core",
+				"item_phase_boots", "item_wind_waker",
 			},
         },
     },

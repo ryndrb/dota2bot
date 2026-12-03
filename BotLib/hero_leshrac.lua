@@ -707,38 +707,69 @@ function X.ConsiderLightningStorm()
 end
 
 function X.ConsiderNihilism()
-    if not J.CanCastAbility(Nihilism)
-    or not J.CanBeAttacked(Nihilism)
-    then
+    if not J.CanCastAbility(Nihilism) then
         return BOT_ACTION_DESIRE_NONE
     end
 
     local nRadius = Nihilism:GetSpecialValueInt('radius')
 
-    -- might grief sometimes
-
-    if J.GetAttackProjectileDamageByRange(bot, 900) > bot:GetHealth() then
+    if J.IsDisabled(bot) and (bot:WasRecentlyDamagedByAnyHero(3.0) or #nEnemyHeroes > 0) then
         return BOT_ACTION_DESIRE_HIGH
     end
 
-    if J.IsRetreating(bot) and not J.IsRealInvisible(bot) then
-        for _, enemyHero in pairs(nEnemyHeroes) do
-            if  J.IsValidHero(enemyHero)
-            and J.CanBeAttacked(enemyHero)
-            and J.IsInRange(bot, enemyHero, nRadius)
-            and not J.IsSuspiciousIllusion(enemyHero)
-            and not J.IsDisabled(enemyHero)
-            and not enemyHero:IsDisarmed()
-            and enemyHero:GetUnitName() ~= 'npc_dota_hero_muerta'
+    for _, enemyHero in pairs(nEnemyHeroes) do
+        if  J.IsValidHero(enemyHero)
+        and J.CanBeAttacked(enemyHero)
+        and J.IsInRange(bot, enemyHero, nRadius)
+        and not J.IsSuspiciousIllusion(enemyHero)
+        and not J.IsDisabled(enemyHero)
+        and not enemyHero:IsMagicImmune()
+        and not enemyHero:IsDisarmed()
+        then
+            if enemyHero:HasModifier('modifier_legion_commander_duel')
+            or enemyHero:HasModifier('modifier_troll_warlord_battle_trance')
+            or enemyHero:HasModifier('modifier_ursa_overpower')
+            or enemyHero:HasModifier('modifier_broodmother_insatiable_hunger')
+            or enemyHero:HasModifier('modifier_monkey_king_quadruple_tap_bonuses')
+            or enemyHero:HasModifier('modifier_sven_gods_strength')
             then
-                if J.IsChasingTarget(enemyHero, bot)
-                or bot:IsRooted()
-                then
+                return BOT_ACTION_DESIRE_HIGH
+            end
+
+            if J.IsAttacking(enemyHero) then
+                for _, allyHero in pairs(nAllyHeroes) do
+                    if  J.IsValidHero(allyHero)
+                    and J.CanBeAttacked(allyHero)
+                    and not allyHero:HasModifier('modifier_necrolyte_reapers_scythe')
+                    then
+                        if enemyHero:GetAttackDamage() > allyHero:GetHealth() then
+                            return BOT_ACTION_DESIRE_HIGH
+                        end
+                    end
+                end
+            end
+
+            if J.IsGoingOnSomeone(bot) then
+                local nInRangeEnemy = J.GetEnemiesNearLoc(bot:GetLocation(), nRadius)
+                local count = 0
+                for _, _enemyHero in pairs(nInRangeEnemy) do
+                    if J.IsValidHero(_enemyHero)
+                    and J.CanBeAttacked(_enemyHero)
+                    and not J.IsSuspiciousIllusion(_enemyHero)
+                    and not J.IsDisabled(_enemyHero)
+                    and not _enemyHero:IsMagicImmune()
+                    and not _enemyHero:IsDisarmed()
+                    then
+                        count = count + 1
+                    end
+                end
+
+                if count >= 2 then
                     return BOT_ACTION_DESIRE_HIGH
                 end
             end
         end
-	end
+    end
 
     return BOT_ACTION_DESIRE_NONE
 end

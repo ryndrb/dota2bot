@@ -710,8 +710,8 @@ function X.ConsiderHammerOfPurity()
 	local nCastRange = HammerOfPurity:GetCastRange()
 	local nCastPoint = HammerOfPurity:GetCastPoint()
 	local nBaseDamage = HammerOfPurity:GetSpecialValueInt('base_damage')
-	local fDamageFactor = 1.55 + (HammerOfPurity:GetLevel() - 1) * 0.15
-	local nDamage = nBaseDamage + (bot:GetAttackDamage() * fDamageFactor)
+	local nBaseDamageBonus = HammerOfPurity:GetSpecialValueInt('bonus_damage')
+	local nDamage = nBaseDamage + (bot:GetAttackDamage() + bot:GetAttackDamage() * (nBaseDamageBonus / 100))
 	local nManaCost = HammerOfPurity:GetManaCost()
 
 	for _, enemyHero in pairs(nEnemyHeroes) do

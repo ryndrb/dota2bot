@@ -319,6 +319,7 @@ function ItemPurchaseThink()
 	if (not bIsReal and not isBear)
 	or bot:HasModifier('modifier_arc_warden_tempest_double')
 	or bot:HasModifier('modifier_dazzle_nothl_projection_soul_debuff')
+	or J.IsMeepoClone(bot)
 	then
 		bot.itemToBuy = {}
 		return

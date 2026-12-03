@@ -83,7 +83,7 @@ local HeroBuild = {
 				"item_lotus_orb",--
 				"item_ultimate_scepter_2",
 				"item_assault",--
-				"item_hurricane_pike",--
+				"item_caduceus",--
 				"item_moon_shard",
 			},
             ['sell_list'] = {
@@ -122,7 +122,7 @@ local HeroBuild = {
 				"item_lotus_orb",--
 				"item_ultimate_scepter_2",
 				"item_assault",--
-				"item_hurricane_pike",--
+				"item_caduceus",--
 				"item_moon_shard",
 			},
             ['sell_list'] = {

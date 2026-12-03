@@ -518,9 +518,9 @@ neutral_name_table = {
         # "item_unstable_wand": {
         #     "visibleName": "Pig Pole",
         # },
-        "item_occult_bracelet": {
-            "visibleName": "Occult Bracelet",
-        },
+        # "item_occult_bracelet": {
+        #     "visibleName": "Occult Bracelet",
+        # },
         # "item_spark_of_courage": {
         #     "visibleName": "Spark of Courage",
         # },
@@ -548,18 +548,18 @@ neutral_name_table = {
         # "item_sisters_shroud": {
         #     "visibleName": "Sister's Shroud",
         # },
-        "item_duelist_gloves": {
-            "visibleName": "Duelist Gloves",
-        },
+        # "item_duelist_gloves": {
+        #     "visibleName": "Duelist Gloves",
+        # },
         "item_ash_legion_shield": {
             "visibleName": "Ash Legion Shield",
         },
         "item_weighted_dice": {
             "visibleName": "Weighted Dice",
         },
-        "item_dagger_of_ristul": {
-            "visibleName": "Dagger of Ristul",
-        },
+        # "item_dagger_of_ristul": {
+        #     "visibleName": "Dagger of Ristul",
+        # },
         "item_foragers_kit": {
             "visibleName": "Forager's Kit",
         },
@@ -569,6 +569,12 @@ neutral_name_table = {
         "item_stonefeather_satchel": {
             "visibleName": "Stonefeather Satchel",
         },
+        "item_red_ledger": {
+            "visibleName": "Red Ledger",
+        },
+        "item_pogo_stick": {
+            "visibleName": "Tumbler's Toy",
+        },
     },
     2: {
         # "item_gossamer_cape": {
@@ -577,47 +583,74 @@ neutral_name_table = {
         # "item_iron_talon": {
         #     "visibleName": "Iron Talon",
         # },
-        "item_essence_ring": {
-            "visibleName": "Essence Ring",
-        },
-        "item_searing_signet": {
-            "visibleName": "Searing Signet",
-        },
+        # "item_essence_ring": {
+        #     "visibleName": "Essence Ring",
+        # },
+        # "item_searing_signet": {
+        #     "visibleName": "Searing Signet",
+        # },
         # "item_misericorde": {
         #     "visibleName": "Brigand's Blade",
         # },
-        "item_pogo_stick": {
-            "visibleName": "Tumbler's Toy",
-        },
+        # "item_pogo_stick": {
+        #     "visibleName": "Tumbler's Toy",
+        # },
         "item_mana_draught": {
             "visibleName": "Mana Draught",
         },
-        "item_poor_mans_shield": {
-            "visibleName": "Poor Man's Shield",
-        },
+        # "item_poor_mans_shield": {
+        #     "visibleName": "Poor Man's Shield",
+        # },
         "item_defiant_shell": {
             "visibleName": "Defiant Shell",
         },
         "item_crippling_crossbow": {
             "visibleName": "Crippling Crossbow",
         },
-        "item_medallion_of_courage": {
-            "visibleName": "Medallion of Courage",
+        # "item_medallion_of_courage": {
+        #     "visibleName": "Medallion of Courage",
+        # },
+        # "item_seeds_of_serenity": {
+        #     "visibleName": "Seeds of Serenity",
+        # },
+        "item_brick": {
+            "visibleName": "Brick",
         },
-        "item_seeds_of_serenity": {
-            "visibleName": "Seeds of Serenity",
+        "item_imp_claw": {
+            "visibleName": "Imp Claw",
+        },
+        "item_safety_bubble": {
+            "visibleName": "Safety Bubble",
+        },
+        "item_gunpowder_gauntlets": {
+            "visibleName": "Gunpowder Gauntlet",
+        },
+        "item_jidi_pollen_bag": {
+            "visibleName": "Jidi Pollen Bag",
+        },
+        "item_metamorphic_mandible": {
+            "visibleName": "Metamorphic Mandible",
+        },
+        "item_partisans_brand": {
+            "visibleName": "Partisan's Brand",
+        },
+        "item_psychic_headband": {
+            "visibleName": "Psychic Headband",
+        },
+        "item_spellslinger": {
+            "visibleName": "Spellslinger",
         },
     },
     3: {
         # "item_nemesis_curse": {
         #     "visibleName": "Nemesis Curse",
         # },
-        "item_cloak_of_flames": {
-            "visibleName": "Cloak of Flames",
-        },
-        "item_psychic_headband": {
-            "visibleName": "Psychic Headband",
-        },
+        # "item_cloak_of_flames": {
+        #     "visibleName": "Cloak of Flames",
+        # },
+        # "item_psychic_headband": {
+        #     "visibleName": "Psychic Headband",
+        # },
         # "item_whisper_of_the_dread": {
         #     "visibleName": "Whisper of the Dread",
         # },
@@ -627,32 +660,62 @@ neutral_name_table = {
         # "item_gale_guard": {
         #     "visibleName": "Gale Guard",
         # },
-        "item_gunpowder_gauntlets": {
-            "visibleName": "Gunpowder Gauntlet",
-        },
+        # "item_gunpowder_gauntlets": {
+        #     "visibleName": "Gunpowder Gauntlet",
+        # },
         # "item_ninja_gear": {
         #     "visibleName": "Ninja Gear",
         # },
-        "item_jidi_pollen_bag": {
-            "visibleName": "Jidi Pollen Bag",
-        },
-        "item_unrelenting_eye": {
-            "visibleName": "Unrelenting Eye",
-        },
-        "item_partisans_brand": {
-            "visibleName": "Partisan's Brand",
-        },
-        "item_spellslinger": {
-            "visibleName": "Spellslinger",
-        },
+        # "item_jidi_pollen_bag": {
+        #     "visibleName": "Jidi Pollen Bag",
+        # },
+        # "item_unrelenting_eye": {
+        #     "visibleName": "Unrelenting Eye",
+        # },
+        # "item_partisans_brand": {
+        #     "visibleName": "Partisan's Brand",
+        # },
+        # "item_spellslinger": {
+        #     "visibleName": "Spellslinger",
+        # },
         "item_stormcrafter": {
             "visibleName": "Stormcrafter",
         },
+        "item_dandelion_amulet": {
+            "visibleName": "Dandelion Amulet",
+        },
+        "item_ceremonial_robe": {
+            "visibleName": "Ceremonial Robe",
+        },
+        "item_balmhook": {
+            "visibleName": "Balmhook",
+        },
+        "item_revenants_brooch": {
+            "visibleName": "Revenant's Brooch",
+        },
+        "item_vile_phial": {
+            "visibleName": "Vile Phial",
+        },
+        "item_enchanters_bauble": {
+            "visibleName": "Enchanter's Bauble",
+        },
+        "item_harmonizer": {
+            "visibleName": "Harmonizer",
+        },
+        "item_idol_of_screeauk": {
+            "visibleName": "Idol of Scree'Auk",
+        },
+        "item_prophets_pendulum": {
+            "visibleName": "Prophet's Pendulum",
+        },
+        "item_rattlecage": {
+            "visibleName": "Rattlecage",
+        },
     },
     4: {
-        # "item_mind_breaker": {
-        #     "visibleName": "Mind Breaker",
-        # },
+        "item_mind_breaker": {
+            "visibleName": "Mind Breaker",
+        },
         # "item_ogre_seal_totem": {
         #     "visibleName": "Ogre Seal Totem",
         # },
@@ -671,84 +734,82 @@ neutral_name_table = {
         # "item_dezun_bloodrite": {
         #     "visibleName": "Dezun Bloodrite",
         # },
-        "item_giant_maul": {
-            "visibleName": "Giant's Maul",
-        },
+        # "item_giant_maul": {
+        #     "visibleName": "Giant's Maul",
+        # },
         # "item_outworld_staff": {
         #     "visibleName": "Outworld Staff",
         # },
-        "item_rattlecage": {
-            "visibleName": "Rattlecage",
-        },
-        "item_flayers_bota": {
-            "visibleName": "Flayer's Bota",
-        },
-        "item_idol_of_screeauk": {
-            "visibleName": "Idol of Scree'Auk",
-        },
-        "item_metamorphic_mandible": {
-            "visibleName": "Metamorphic Mandible",
-        },
+        # "item_rattlecage": {
+        #     "visibleName": "Rattlecage",
+        # },
+        # "item_flayers_bota": {
+        #     "visibleName": "Flayer's Bota",
+        # },
+        # "item_idol_of_screeauk": {
+        #     "visibleName": "Idol of Scree'Auk",
+        # },
+        # "item_metamorphic_mandible": {
+        #     "visibleName": "Metamorphic Mandible",
+        # },
         "item_conjurers_catalyst": {
             "visibleName": "Conjurer's Catalyst",
         },
-        "item_dandelion_amulet": {
-            "visibleName": "Dandelion Amulet",
+        # "item_dandelion_amulet": {
+        #     "visibleName": "Dandelion Amulet",
+        # },
+        # "item_enchanters_bauble": {
+        #     "visibleName": "Enchanter's Bauble",
+        # },
+        # "item_prophets_pendulum": {
+        #     "visibleName": "Prophet's Pendulum",
+        # },
+        "item_flicker": {
+            "visibleName": "Flicker",
         },
-        "item_enchanters_bauble": {
-            "visibleName": "Enchanter's Bauble",
+        "item_giants_ring": {
+            "visibleName": "Giant's Ring",
         },
-        "item_prophets_pendulum": {
-            "visibleName": "Prophet's Pendulum",
+        "item_helm_of_the_hivemind": {
+            "visibleName": "Helm Of The Hivemind",
         },
-    },
-    5: {
-        "item_desolator_2": {
-            "visibleName": "Stygian Desolator",
+        "item_flicker": {
+            "visibleName": "",
+        },
+        "item_flicker": {
+            "visibleName": "",
+        },
+        "item_flicker": {
+            "visibleName": "",
+        },
+        "item_flicker": {
+            "visibleName": "",
+        },
+        "item_flicker": {
+            "visibleName": "",
         },
         "item_demonicon": {
             "visibleName": "Book of the Dead",
         },
-        # "item_pirate_hat": {
-        #     "visibleName": "Pirate Hat",
-        # },
-        # "item_panic_button": {
-        #     "visibleName": "Magic Lamp",
-        # },
+        "item_dezun_bloodrite": {
+            "visibleName": "Dezun Bloodrite",
+        },
+        "item_divine_regalia": {
+            "visibleName": "Divine Regalia",
+        },
         "item_fallen_sky": {
             "visibleName": "Fallen Sky",
         },
         "item_minotaur_horn": {
             "visibleName": "Minotaur Horn",
         },
-        "item_spider_legs": {
-            "visibleName": "Spider Legs",
-        },
-        # "item_unrelenting_eye": {
-        #     "visibleName": "Unrelenting Eye",
-        # },
-        "item_divine_regalia": {
-            "visibleName": "Divine Regalia",
-        },
-        # "item_divine_regalia_broken": {
-        #     "visibleName": "Disgraced Regalia",
-        # },
-        # "item_helm_of_the_undying": {
-        #     "visibleName": "Helm of the Undying",
-        # },
-        "item_dezun_bloodrite": {
-            "visibleName": "Dezun Bloodrite",
-        },
         "item_riftshadow_prism": {
             "visibleName": "Riftshadow Prism",
-        },
-        "item_harmonizer": {
-            "visibleName": "Harmonizer",
         },
         "item_heavy_blade": {
             "visibleName": "Witchbane",
         },
-    }
+    },
 }
 
 enhancement_name_table = {
@@ -799,23 +860,15 @@ enhancement_name_table = {
             "visibleName": "Tough",
             "tier_unique": 1,
         },
-        
-        # "item_enhancement_vast": {
-        #     "visibleName": "Vast",
-        #     "tier_unique": 2,
-        # },
-        "item_enhancement_greedy": {
-            "visibleName": "Greedy",
-            "tier_unique": 2,
+        "item_enhancement_vital": {
+            "visibleName": "Vital",
+            "tier_unique": 1,
         },
+
         "item_enhancement_keen_eyed": {
             "visibleName": "Keen-eyed",
             "tier_unique": 2,
         },
-        # "item_enhancement_vampiric": {
-        #     "visibleName": "Vampiric",
-        #     "tier_unique": 2,
-        # },
         "item_enhancement_crude": {
             "visibleName": "Crude",
             "tier_unique": 2,
@@ -850,23 +903,11 @@ enhancement_name_table = {
             "visibleName": "Tough",
             "tier_unique": 1,
         },
-        
-        # "item_enhancement_vast": {
-        #     "visibleName": "Vast",
-        #     "tier_unique": 2,
-        # },
-        "item_enhancement_greedy": {
-            "visibleName": "Greedy",
-            "tier_unique": 2,
-        },
+
         "item_enhancement_keen_eyed": {
             "visibleName": "Keen-eyed",
             "tier_unique": 2,
         },
-        # "item_enhancement_vampiric": {
-        #     "visibleName": "Vampiric",
-        #     "tier_unique": 2,
-        # },
         "item_enhancement_crude": {
             "visibleName": "Crude",
             "tier_unique": 2,
@@ -878,109 +919,45 @@ enhancement_name_table = {
         "item_enhancement_titanic": {
             "visibleName": "Titanic",
             "tier_unique": 2,
+        },
+        
+        "item_enhancement_greedy": {
+            "visibleName": "Greedy",
+            "tier_unique": 3,
         },
     },
     4: {
-        "item_enhancement_alert": {
-            "visibleName": "Alert",
-            "tier_unique": 1,
-        },
-        "item_enhancement_brawny": {
-            "visibleName": "Brawny",
-            "tier_unique": 1,
-        },
-        "item_enhancement_mystical": {
-            "visibleName": "Mystical",
-            "tier_unique": 1,
-        },
-        "item_enhancement_quickened": {
-            "visibleName": "Quickened",
-            "tier_unique": 1,
-        },
-        "item_enhancement_tough": {
-            "visibleName": "Tough",
-            "tier_unique": 1,
-        },
-        
-        "item_enhancement_keen_eyed": {
-            "visibleName": "Keen-eyed",
-            "tier_unique": 2,
-        },
-        # "item_enhancement_vampiric": {
-        #     "visibleName": "Vampiric",
-        #     "tier_unique": 2,
-        # },
-        "item_enhancement_crude": {
-            "visibleName": "Crude",
-            "tier_unique": 2,
-        },
-        "item_enhancement_nimble": {
-            "visibleName": "Nimble",
-            "tier_unique": 2,
-        },
-        "item_enhancement_titanic": {
-            "visibleName": "Titanic",
-            "tier_unique": 2,
-        },
-        
         "item_enhancement_timeless": {
             "visibleName": "Timeless",
             "tier_unique": 4,
         },
-        # "item_enhancement_titanic": {
-        #     "visibleName": "Titanic",
-        #     "tier_unique": 4,
-        # },
-        # "item_enhancement_crude": {
-        #     "visibleName": "Crude",
-        #     "tier_unique": 4,
-        # },
-    },
-    5: {
-        "item_enhancement_timeless": {
-            "visibleName": "Timeless",
-            "tier_unique": 4,
-        },
-        # "item_enhancement_titanic": {
-        #     "visibleName": "Titanic",
-        #     "tier_unique": 4,
-        # },
-        
         "item_enhancement_feverish": {
             "visibleName": "Feverish",
-            "tier_unique": 5,
+            "tier_unique": 4,
         },
         "item_enhancement_fleetfooted": {
             "visibleName": "Fleetfooted",
-            "tier_unique": 5,
+            "tier_unique": 4,
         },
         "item_enhancement_audacious": {
             "visibleName": "Audacious",
-            "tier_unique": 5,
+            "tier_unique": 4,
         },
         "item_enhancement_evolved": {
             "visibleName": "Evolved",
-            "tier_unique": 5,
+            "tier_unique": 4,
         },
-        # "item_enhancement_boundless": {
-        #     "visibleName": "Boundless",
-        #     "tier_unique": 5,
-        # },
-        # "item_enhancement_wise": {
-        #     "visibleName": "Wise",
-        #     "tier_unique": 5,
-        # },
         "item_enhancement_vampiric": {
             "visibleName": "Vampiric",
-            "tier_unique": 5,
+            "tier_unique": 4,
         },
         "item_enhancement_hulking": {
             "visibleName": "Hulking",
-            "tier_unique": 5,
+            "tier_unique": 4,
         },
         "item_enhancement_manic": {
             "visibleName": "Manic",
-            "tier_unique": 5,
+            "tier_unique": 4,
         },
     },
 }

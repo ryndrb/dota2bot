@@ -114,6 +114,8 @@ function GetDesireRaw()
 	-- Outpost
 	----------
 
+	if true then return 0 end -- 7.42+ removed 'ability_capture' (and others) from bots spell list ; adding it via vscript doesn't work
+
 	if not bGotOutposts then
 		for _, unit in pairs(GetUnitList(UNIT_LIST_ALL)) do
 			if unit then
@@ -933,6 +935,7 @@ function IsEnemyCloserToOutpost(vLocation, nDistance)
 end
 
 function IsSuitableToCaptureOutpost(vLocation)
+	local distance = GetUnitToLocationDistance(bot, vLocation)
 	local botTarget = J.GetProperTarget(bot)
 
 	local nInRangeAlly = J.GetAlliesNearLoc(bot:GetLocation(), 1200)
@@ -943,8 +946,11 @@ function IsSuitableToCaptureOutpost(vLocation)
 	or (J.IsDoingRoshan(bot))
 	or (J.IsRetreating(bot))
 	or (J.IsGoingToRune(bot))
+	or (J.IsPushing(bot) and distance > 1200)
+	or (J.IsDefending(bot))
 	or (bot:WasRecentlyDamagedByAnyHero(15.0) and #nInRangeEnemy >= #nInRangeAlly)
 	or (#nInRangeEnemy > #nInRangeAlly)
+	or (J.IsInTeamFight(bot, 3500))
 	then
 		return false
 	end

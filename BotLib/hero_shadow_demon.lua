@@ -76,20 +76,20 @@ local HeroBuild = {
                 "item_tranquil_boots",
                 "item_magic_wand",
                 "item_glimmer_cape",--
-                "item_aether_lens",
                 "item_ancient_janggo",
-                "item_blink",
-                "item_boots_of_bearing",--
-                "item_aghanims_shard",
-                "item_ultimate_scepter",
                 "item_solar_crest",--
+                "item_blink",
+                "item_ultimate_scepter",
+                "item_aghanims_shard",
+                "item_boots_of_bearing",--
+                "item_black_king_bar",--
                 "item_octarine_core",--
                 "item_ultimate_scepter_2",
                 "item_arcane_blink",--
                 "item_moon_shard",
             },
             ['sell_list'] = {
-                "item_magic_wand", "item_solar_crest",
+                "item_magic_wand", "item_ultimate_scepter",
             },
         },
     },
@@ -116,20 +116,20 @@ local HeroBuild = {
                 "item_arcane_boots",
                 "item_magic_wand",
                 "item_glimmer_cape",--
-                "item_aether_lens",
                 "item_mekansm",
-                "item_blink",
-                "item_guardian_greaves",--
-                "item_aghanims_shard",
-                "item_ultimate_scepter",
                 "item_solar_crest",--
+                "item_blink",
+                "item_ultimate_scepter",
+                "item_aghanims_shard",
+                "item_guardian_greaves",--
+                "item_black_king_bar",--
                 "item_octarine_core",--
                 "item_ultimate_scepter_2",
                 "item_arcane_blink",--
                 "item_moon_shard",
             },
             ['sell_list'] = {
-                "item_magic_wand", "item_solar_crest",
+                "item_magic_wand", "item_ultimate_scepter",
             },
         },
     },

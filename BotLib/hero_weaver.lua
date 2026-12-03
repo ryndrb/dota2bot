@@ -282,6 +282,7 @@ end
 local TheSwarm          = bot:GetAbilityByName('weaver_the_swarm')
 local Shukuchi          = bot:GetAbilityByName('weaver_shukuchi')
 -- local GeminateAttack    = bot:GetAbilityByName('weaver_geminate_attack')
+local TimeLapseAlly     = bot:GetAbilityByName('weaver_time_lapse_ally')
 local TimeLapse         = bot:GetAbilityByName('weaver_time_lapse')
 
 local TheSwarmDesire, TheSwarmLocation
@@ -299,6 +300,7 @@ function X.SkillsComplement()
 
     TheSwarm          = bot:GetAbilityByName('weaver_the_swarm')
     Shukuchi          = bot:GetAbilityByName('weaver_shukuchi')
+    TimeLapseAlly     = bot:GetAbilityByName('weaver_time_lapse_ally')
     TimeLapse         = bot:GetAbilityByName('weaver_time_lapse')
 
 	bAttacking = J.IsAttacking(bot)
@@ -310,7 +312,11 @@ function X.SkillsComplement()
     TimeLapseDesire, Target = X.ConsiderTimeLapse()
     if TimeLapseDesire > 0 then
         if bot:HasScepter() then
-            bot:Action_UseAbilityOnEntity(TimeLapse, Target)
+            if bot == Target then
+                bot:Action_UseAbilityOnEntity(TimeLapse, Target)
+            else
+                bot:Action_UseAbilityOnEntity(TimeLapseAlly, Target)
+            end
         else
             bot:Action_UseAbility(TimeLapse)
         end

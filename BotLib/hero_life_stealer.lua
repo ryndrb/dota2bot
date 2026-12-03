@@ -84,7 +84,7 @@ local HeroBuild = {
                 "item_abyssal_blade",--
                 "item_assault",--
                 "item_moon_shard",
-                "item_travel_boots_2",--
+                "item_berserkers_sabatons",--
                 "item_aghanims_shard",
                 "item_ultimate_scepter_2",
             },
@@ -94,7 +94,6 @@ local HeroBuild = {
                 "item_quelling_blade", "item_basher",
                 "item_quelling_blade", "item_abyssal_blade",
                 "item_magic_wand", "item_bloodthorn",
-                "item_armlet", "item_assault"
             },
         },
     },
@@ -272,6 +271,7 @@ function X.ConsiderRage()
         return BOT_ACTION_DESIRE_NONE
     end
 
+    local nDuration = Rage:GetSpecialValueInt('duration')
     local nInRangeEnemy = J.GetEnemiesNearLoc(bot:GetLocation(), 1200)
 	local bIsGoingOnSomeone = J.IsGoingOnSomeone(bot)
 	local bIsRetreating = J.IsRetreating(bot)
@@ -303,6 +303,29 @@ function X.ConsiderRage()
 				then
 					return BOT_ACTION_DESIRE_HIGH
 				end
+			end
+
+            local dmgA, dmgM = 0, 0
+            for _, enemyHero in pairs(nEnemyHeroes) do
+                if J.IsValidHero(enemyHero) then
+                    local enemyHeroAttackTarget = enemyHero:GetAttackTarget()
+                    if enemyHeroAttackTarget == bot or bot:WasRecentlyDamagedByHero(enemyHero, 2.0) then
+                        local eta = (GetUnitToUnitDistance(bot, enemyHero) - enemyHero:GetAttackRange()) / enemyHero:GetCurrentMovementSpeed()
+						local fReachFrac = Clamp(((nDuration - eta) / nDuration), 0, 1)
+                        local enemyDamageA = enemyHero:GetEstimatedDamageToTarget(true, bot, nDuration, DAMAGE_TYPE_ALL) * fReachFrac
+                        local enemyDamageM = enemyHero:GetEstimatedDamageToTarget(true, bot, nDuration, DAMAGE_TYPE_MAGICAL) * fReachFrac
+                        if J.IsDisabled(enemyHero) then
+                            enemyDamageA, enemyDamageM = enemyDamageA*0.5, enemyDamageM*0.5
+                        end
+                        dmgA, dmgM = enemyDamageA, enemyDamageM
+                    end
+                end
+            end
+
+            if (dmgM > bot:GetHealth())
+            or (dmgA > bot:GetHealth() and (bot:GetCurrentMovementSpeed() < 200 or J.IsDisabled(bot)))
+            then
+				return BOT_ACTION_DESIRE_HIGH
 			end
 		end
 

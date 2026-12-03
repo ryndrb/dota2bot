@@ -36,7 +36,7 @@ end
 function GetDesireRaw()
 	preferedShop = X.GetPreferedSecretShop()
 
-	if not bot:IsAlive() or J.IsModeTurbo() or not X.IsSuitableToBuy() then
+	if not bot:IsAlive() or J.IsModeTurbo() or not X.IsSuitableToBuy() or J.IsMeepoClone(bot) or bot:HasModifier('modifier_arc_warden_tempest_double') then
 		return BOT_MODE_DESIRE_NONE;
 	end
 	

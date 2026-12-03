@@ -184,7 +184,7 @@ local HeroBuild = {
             ['talent'] = {
                 [1] = {
                     ['t25'] = {10, 0},
-                    ['t20'] = {0, 10},
+                    ['t20'] = {10, 0},
                     ['t15'] = {0, 10},
                     ['t10'] = {10, 0},
                 },
@@ -203,19 +203,21 @@ local HeroBuild = {
                 "item_magic_wand",
                 "item_blade_mail",
                 "item_radiance",--
+                "item_ultimate_scepter",
                 "item_pipe",--
                 "item_aghanims_shard",
                 "item_assault",--
                 sUtilityItem,--
                 "item_ultimate_scepter_2",
                 "item_abyssal_blade",--
-                "item_travel_boots_2",--
+                "item_wind_waker",--
                 "item_moon_shard",
             },
             ['sell_list'] = {
-                "item_quelling_blade", "item_assault",
-                "item_magic_wand", sUtilityItem,
-                "item_blade_mail", "item_travel_boots_2",
+                "item_quelling_blade", "item_pipe",
+                "item_magic_wand", "item_assault",
+                "item_phase_boots", "item_wind_waker",
+                "item_blade_mail", "item_wind_waker",
             }
         },
     },
@@ -372,6 +374,7 @@ function X.ConsiderMistCoil()
 
 	local nCastRange = J.GetProperCastRange(false, bot, MistCoil:GetCastRange())
     local nCastPoint = MistCoil:GetCastPoint()
+    local nRadius = MistCoil:GetSpecialValueInt('effect_radius')
 	local nDamage = MistCoil:GetSpecialValueInt('target_damage')
     local nSpeed = MistCoil:GetSpecialValueInt('missile_speed')
     local nManaCost = MistCoil:GetManaCost()
@@ -389,8 +392,9 @@ function X.ConsiderMistCoil()
         and not enemyHero:HasModifier('modifier_oracle_false_promise_timer')
         and not enemyHero:HasModifier('modifier_templar_assassin_refraction_absorb')
         then
+            local damage = (nRadius > 0) and nDamage + bot:GetAttackDamage() or nDamage
             local eta = (GetUnitToUnitDistance(bot, enemyHero) / nSpeed) + nCastPoint
-            if J.WillKillTarget(enemyHero, nDamage, DAMAGE_TYPE_MAGICAL, eta) then
+            if J.WillKillTarget(enemyHero, damage, DAMAGE_TYPE_MAGICAL, eta) then
                 return BOT_ACTION_DESIRE_HIGH, enemyHero
             end
         end
@@ -417,6 +421,10 @@ function X.ConsiderMistCoil()
             end
 
             if allyHero:WasRecentlyDamagedByAnyHero(2.0) and J.IsDisabled(allyHero) and allyHP < 0.8 then
+                return BOT_ACTION_DESIRE_HIGH, allyHero
+            end
+
+            if J.GetAttackProjectileDamageByRange(allyHero, 800) > allyHero:GetHealth() then
                 return BOT_ACTION_DESIRE_HIGH, allyHero
             end
         end

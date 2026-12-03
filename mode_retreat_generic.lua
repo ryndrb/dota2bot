@@ -267,7 +267,7 @@ function GetDesireRaw()
                     nEnemyNearbyCount = nEnemyNearbyCount + 1
                 end
                 if string.find(sUnitName, 'tower') then
-                    local towerDamage = bot:GetActualIncomingDamage((unit:GetAttackDamage() / unit:GetSecondsPerAttack()) * 5.0, DAMAGE_TYPE_PHYSICAL) - botHealthRegen * 5.0
+                    local towerDamage = (bot:GetActualIncomingDamage(unit:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL) / unit:GetSecondsPerAttack()) * 5.0  - botHealthRegen * 5.0
                     if towerDamage / botHealth >= 0.5 then
                         nEnemyNearbyCount = nEnemyNearbyCount + 1
                     end
@@ -509,7 +509,11 @@ end
 function X.ShouldRun()
     if bot:IsChanneling() then return 0 end
 
-    if ((bot:GetCurrentMovementSpeed() > 330 and bot:DistanceFromFountain() < 10000) or bot:DistanceFromFountain() < 5000) and not bot:WasRecentlyDamagedByAnyHero(5.0) then
+    if  ((bot:GetCurrentMovementSpeed() > 330 and bot:DistanceFromFountain() < 10000) or bot:DistanceFromFountain() < 5000)
+    and not bot:WasRecentlyDamagedByAnyHero(5.0)
+    and not J.IsInTeamFight(bot, 2000)
+    and #nEnemyHeroes <= 1
+    then
         if botName == 'npc_dota_hero_medusa' then
             local eta = bot:DistanceFromFountain() / bot:GetCurrentMovementSpeed()
             if botMP < 0.2 and botMP + ((botManaRegen * eta) / bot:GetMaxMana()) < 0.4 then
@@ -564,9 +568,20 @@ function X.ShouldRun()
 	end
 
 	if DotaTime() > 30 and J.IsEarlyGame() then
-		if (botAssignedLane == LANE_TOP and nDistanceFromEnemyFountain < (GetTeam() == TEAM_RADIANT and 12000 or 9000))
-		or (botAssignedLane == LANE_MID and nDistanceFromEnemyFountain < (GetTeam() == TEAM_RADIANT and 9000 or 8000))
-		or (botAssignedLane == LANE_BOT and nDistanceFromEnemyFountain < (GetTeam() == TEAM_RADIANT and 8700 or 11500))
+        local function bIsTowerAlive(hBuilding)
+            return hBuilding and hBuilding:IsAlive()
+        end
+
+        local nOpposingTeam = GetOpposingTeam()
+        local nTowerList = {
+            [LANE_TOP] = GetTower(nOpposingTeam, TOWER_TOP_1),
+            [LANE_MID] = GetTower(nOpposingTeam, TOWER_MID_1),
+            [LANE_BOT] = GetTower(nOpposingTeam, TOWER_BOT_1),
+        }
+
+		if (bIsTowerAlive(nTowerList[botAssignedLane]) and botAssignedLane == LANE_TOP and nDistanceFromEnemyFountain < (GetTeam() == TEAM_RADIANT and 12000 or 9000))
+		or (bIsTowerAlive(nTowerList[botAssignedLane]) and botAssignedLane == LANE_MID and nDistanceFromEnemyFountain < (GetTeam() == TEAM_RADIANT and 9000 or 8000))
+		or (bIsTowerAlive(nTowerList[botAssignedLane]) and botAssignedLane == LANE_BOT and nDistanceFromEnemyFountain < (GetTeam() == TEAM_RADIANT and 8700 or 11500))
 		then
 			if J.IsValidHero(botTarget)
             and J.CanBeAttacked(botTarget)

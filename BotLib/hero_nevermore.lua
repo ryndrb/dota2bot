@@ -41,7 +41,6 @@ local HeroBuild = {
 				
 				"item_power_treads",
 				"item_magic_wand",
-				"item_lifesteal",
 				"item_dragon_lance",
 				"item_black_king_bar",--
 				"item_lesser_crit",
@@ -55,7 +54,7 @@ local HeroBuild = {
 				"item_travel_boots_2",--
 			},
             ['sell_list'] = {
-				"item_quelling_blade", "item_lesser_crit",
+				"item_quelling_blade", "item_satanic",
 				"item_magic_wand", "item_butterfly",
 			},
         },
@@ -121,7 +120,6 @@ local HeroBuild = {
 				"item_bottle",
 				"item_power_treads",
 				"item_magic_wand",
-				"item_lifesteal",
 				"item_dragon_lance",
 				"item_black_king_bar",--
 				"item_lesser_crit",
@@ -135,8 +133,9 @@ local HeroBuild = {
 				"item_travel_boots_2",--
 			},
             ['sell_list'] = {
-				"item_quelling_blade", "item_black_king_bar",
-				"item_magic_wand", "item_lesser_crit",
+				"item_quelling_blade", "item_lesser_crit",
+				"item_quelling_blade", "item_greater_crit",
+				"item_magic_wand", "item_satanic",
 				"item_bottle", "item_butterfly",
 			},
         },

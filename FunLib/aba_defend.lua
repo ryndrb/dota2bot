@@ -108,12 +108,12 @@ function Defend.GetDefendDesireRaw(bot, lane)
 		if furthestBuildingEnemy and GetUnitToUnitDistance(bot, furthestBuildingEnemy) < 1600 then
 			local nPushingNearbyAllies = 0
 			for _, allyHero in pairs(nInRangeAlly) do
-				if J.IsValidHero(allyHero) then
+				if J.IsValidHero(allyHero) and bot ~= allyHero and GetUnitToUnitDistance(allyHero, furthestBuildingEnemy) < 1600 then
 					if bot:GetActiveMode() == allyHero:GetActiveMode() then
 						nPushingNearbyAllies = nPushingNearbyAllies + 1
 					end
 
-					if nPushingNearbyAllies >= 3 then
+					if nPushingNearbyAllies >= 2 then
 						return BOT_MODE_DESIRE_NONE
 					end
 				end

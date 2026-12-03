@@ -80,15 +80,14 @@ local HeroBuild = {
 				"item_assault",--
 				"item_aghanims_shard",
 				"item_abyssal_blade",--
+				"item_berserkers_sabatons",--
+				"item_moon_shard",
 				"item_swift_blink",--
 				"item_ultimate_scepter_2",
-				"item_moon_shard",
-				"item_travel_boots_2",--
 			},
             ['sell_list'] = {
 				"item_quelling_blade", "item_black_king_bar",
 				"item_magic_wand", "item_assault",
-				"item_armlet", "item_abyssal_blade",
 			},
         },
     },
@@ -168,15 +167,14 @@ local HeroBuild = {
 				"item_assault",--
 				"item_aghanims_shard",
 				"item_abyssal_blade",--
+				"item_berserkers_sabatons",--
+				"item_moon_shard",
 				"item_swift_blink",--
 				"item_ultimate_scepter_2",
-				"item_moon_shard",
-				"item_travel_boots_2",--
 			},
             ['sell_list'] = {
 				"item_quelling_blade", "item_black_king_bar",
 				"item_magic_wand", "item_assault",
-				"item_armlet", "item_abyssal_blade",
 			},
         },
     },

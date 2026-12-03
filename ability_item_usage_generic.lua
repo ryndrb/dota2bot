@@ -859,6 +859,32 @@ local function ItemUsageComplement()
 			end
 		end
 	end
+
+	nItemSlots = { 6, 7, 8 }
+	for _, slot in pairs(nItemSlots) do
+		local hItem = bot:GetItemInSlot(slot)
+		if hItem then
+			local sItemName = hItem:GetName()
+			if sItemName == 'item_horn_of_battle_greater'
+			or sItemName == 'item_roshans_banner'
+			then
+				if _G._fHornOfBattleTime == nil then _G._fHornOfBattleTime = -math.huge end
+				if _G._fRoshanBannerTime == nil then _G._fRoshanBannerTime = -math.huge end
+
+				if DotaTime() < _G._fHornOfBattleTime + 2.0 then return end
+				if DotaTime() < _G._fRoshanBannerTime + 2.0 then return end
+
+				if X.ConsiderItemDesire[sItemName] ~= nil then
+					local nItemDesire, hItemTarget, nCastType = X.ConsiderItemDesire[sItemName](hItem)
+					if nItemDesire > 0 then
+						X.SetUseItem(hItem, hItemTarget, nCastType)
+						if sItemName == 'item_horn_of_battle_greater' then _G._fHornOfBattleTime = DotaTime() end
+						if sItemName == 'item_roshans_banner' then _G._fRoshanBannerTime = DotaTime() end
+					end
+				end
+			end
+		end
+	end
 end
 
 function X.SetUseItem(hItem, hItemTarget, nCastType)
@@ -1064,7 +1090,29 @@ end
 
 X.ConsiderItemDesire["item_armlet"] = function( hItem )
 
+	local nBonusStrength = hItem:GetSpecialValueInt('unholy_bonus_strength')
+	local nAddedHealth = 20 * nBonusStrength
 	local bIsToggled = hItem:GetToggleState()
+
+	if (J.GetAttackProjectileDamageByRange(bot, 600) > bot:GetHealth() * 2)
+	or (J.IsStunProjectileIncoming(bot, 600) and botHP < 0.25)
+	then
+		if not bIsToggled then
+			return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+		else
+			if bIsToggled then
+				if bot:GetHealth() < nAddedHealth then
+					if  not J.IsAttackProjectileIncoming(bot, 300)
+					and not J.IsStunProjectileIncoming(bot, 300)
+					then
+						return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+					end
+				end
+			end
+
+			return BOT_ACTION_DESIRE_NONE
+		end
+	end
 
 	if J.IsValid(botTarget)
 	and J.CanBeAttacked(botTarget)
@@ -1094,21 +1142,17 @@ X.ConsiderItemDesire["item_armlet"] = function( hItem )
 		end
 	end
 
-	if (J.GetAttackProjectileDamageByRange(bot, 600) > bot:GetHealth() * 2)
-	or (J.IsStunProjectileIncoming(bot, 600) and botHP < 0.25)
-	then
-		if not bIsToggled then
-			return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
-		else
-			return BOT_ACTION_DESIRE_NONE
-		end
-	end
-
 	if bIsToggled then
 		return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
 	end
 
 	return BOT_ACTION_DESIRE_NONE
+end
+
+X.ConsiderItemDesire['item_berserkers_sabatons'] = function( hItem )
+
+	return X.ConsiderItemDesire["item_armlet"]( hItem )
+
 end
 
 X.ConsiderItemDesire["item_bfury"] = function( hItem )
@@ -1126,6 +1170,7 @@ X.ConsiderItemDesire["item_black_king_bar"] = function( hItem )
 		return BOT_ACTION_DESIRE_NONE
 	end
 
+	local nDuration = hItem:GetSpecialValueInt('duration')
 	local bIsGoingOnSomeone = J.IsGoingOnSomeone(bot)
 	local bIsRetreating = J.IsRetreating(bot)
 
@@ -1172,6 +1217,29 @@ X.ConsiderItemDesire["item_black_king_bar"] = function( hItem )
 				then
 					return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
 				end
+			end
+
+            local dmgA, dmgM = 0, 0
+            for _, enemyHero in pairs(nEnemyHeroes) do
+                if J.IsValidHero(enemyHero) then
+                    local enemyHeroAttackTarget = enemyHero:GetAttackTarget()
+                    if enemyHeroAttackTarget == bot or bot:WasRecentlyDamagedByHero(enemyHero, 2.0) then
+                        local eta = (GetUnitToUnitDistance(bot, enemyHero) - enemyHero:GetAttackRange()) / enemyHero:GetCurrentMovementSpeed()
+						local fReachFrac = Clamp(((nDuration - eta) / nDuration), 0, 1)
+                        local enemyDamageA = enemyHero:GetEstimatedDamageToTarget(true, bot, nDuration, DAMAGE_TYPE_ALL) * fReachFrac
+                        local enemyDamageM = enemyHero:GetEstimatedDamageToTarget(true, bot, nDuration, DAMAGE_TYPE_MAGICAL) * fReachFrac
+                        if J.IsDisabled(enemyHero) then
+                            enemyDamageA, enemyDamageM = enemyDamageA*0.5, enemyDamageM*0.5
+                        end
+                        dmgA, dmgM = enemyDamageA, enemyDamageM
+                    end
+                end
+            end
+
+            if (dmgM > bot:GetHealth())
+            or (dmgA > bot:GetHealth() and (bot:GetCurrentMovementSpeed() < 250 or J.IsDisabled(bot)))
+            then
+				return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
 			end
 		end
 
@@ -1335,6 +1403,7 @@ X.ConsiderItemDesire['item_blood_grenade'] = function( hItem )
 	local nCastRange = hItem:GetCastRange()
 	local nCastPoint = hItem:GetCastPoint()
 	local nRadius = hItem:GetSpecialValueInt('radius')
+	local nSpeed = hItem:GetSpecialValueInt('speed')
 	local nHealthCost = hItem:GetSpecialValueInt('AbilityHealthCost')
 	local nImpactDamage = hItem:GetSpecialValueInt('impact_damage')
 	local nDuration = hItem:GetSpecialValueInt('debuff_duration')
@@ -1354,12 +1423,13 @@ X.ConsiderItemDesire['item_blood_grenade'] = function( hItem )
 		and not enemyHero:HasModifier('modifier_item_blood_grenade_debuff')
 		and botHealth > nHealthCost * 2
 		then
-			if J.WillKillTarget(enemyHero, nImpactDamage + (nDPS * nDuration), DAMAGE_TYPE_MAGICAL, nDuration + nCastPoint) then
+			local eta = (GetUnitToUnitDistance(bot, enemyHero) / bot:GetCurrentMovementSpeed()) + nCastPoint + nDuration
+			if J.WillKillTarget(enemyHero, nImpactDamage + (nDPS * nDuration), DAMAGE_TYPE_MAGICAL, eta) then
 				return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation(), ITEM_TARGET_TYPE_POINT
 			end
 
 			if J.IsGoingOnSomeone(bot) then
-				if J.IsChasingTarget(bot, enemyHero)
+				if  J.IsChasingTarget(bot, enemyHero)
 				and J.GetTotalEstimatedDamageToTarget(nAllyHeroes, enemyHero, nDuration + nCastPoint) > (enemyHero:GetHealth() + enemyHero:GetHealthRegen() * nDuration)
 				then
 					return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation(), ITEM_TARGET_TYPE_POINT
@@ -1369,6 +1439,12 @@ X.ConsiderItemDesire['item_blood_grenade'] = function( hItem )
 	end
 
 	return BOT_ACTION_DESIRE_NONE
+end
+
+X.ConsiderItemDesire['item_bloodslinger'] = function( hItem )
+
+	return X.ConsiderItemDesire['item_blood_grenade']( hItem )
+
 end
 
 X.ConsiderItemDesire["item_bloodstone"] = function( hItem )
@@ -1456,6 +1532,12 @@ X.ConsiderItemDesire["item_bottle"] = function( hItem )
 	end
 
 	return BOT_ACTION_DESIRE_NONE
+end
+
+X.ConsiderItemDesire['item_caduceus'] = function( hItem )
+
+	return X.ConsiderItemDesire['item_force_staff']( hItem )
+
 end
 
 X.ConsiderItemDesire["item_cheese"] = function( hItem )
@@ -2243,6 +2325,7 @@ X.ConsiderItemDesire["item_force_staff"] = function( hItem )
 		and J.IsInRange(bot, allyHero, nCastRange)
 		and not J.IsRealInvisible(allyHero)
 		and not J.IsSuspiciousIllusion(allyHero)
+		and not allyHero:HasModifier('modifier_bloodseeker_rupture')
 		and not allyHero:HasModifier('modifier_necrolyte_reapers_scythe')
 		and not allyHero:HasModifier('modifier_teleporting')
 		and not allyHero:IsChanneling()
@@ -2274,9 +2357,17 @@ X.ConsiderItemDesire["item_force_staff"] = function( hItem )
 					and not enemyHero:IsDisarmed()
 					and allyHero:DistanceFromFountain() > 600
 					and allyHero:WasRecentlyDamagedByHero(enemyHero, 3.0)
-					and allyHero:IsFacingLocation(J.GetTeamFountain(), 30)
 					then
-						return BOT_ACTION_DESIRE_HIGH, allyHero, ITEM_TARGET_TYPE_UNIT
+						if allyHero:IsFacingLocation(J.GetTeamFountain(), 30) then
+							return BOT_ACTION_DESIRE_HIGH, allyHero, ITEM_TARGET_TYPE_UNIT
+						end
+
+						if  not allyHero:IsFacingLocation(enemyHero:GetLocation(), 150)
+						and J.IsDisabled(allyHero)
+						and (allyHero:WasRecentlyDamagedByHero(enemyHero, 1.0) or J.IsInRange(allyHero, enemyHero, enemyHero:GetAttackRange() + 150))
+						then
+							return BOT_ACTION_DESIRE_HIGH, allyHero, ITEM_TARGET_TYPE_UNIT
+						end
 					end
 				end
 			end
@@ -2293,6 +2384,7 @@ X.ConsiderItemDesire["item_force_staff"] = function( hItem )
 		and J.CanBeAttacked(allyHero)
 		and J.IsInRange(bot, allyHero, nCastRange)
 		and not J.IsSuspiciousIllusion(allyHero)
+		and not allyHero:HasModifier('modifier_bloodseeker_rupture')
 		and allyHero:HasModifier('modifier_crystal_maiden_freezing_field')
 		then
 			local nInRangeAlly = J.GetAlliesNearLoc(allyHero:GetLocation(), 1200)
@@ -2873,6 +2965,115 @@ X.ConsiderItemDesire["item_holy_locket"] = function( hItem )
 	return BOT_ACTION_DESIRE_NONE
 end
 
+X.ConsiderItemDesire["item_horn_of_battle_greater"] = function( hItem )
+
+	if J.IsInTeamFight(bot, 1200) then
+		return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+	end
+	
+	-- help 'fix' non pushing lanes
+	if J.IsPushing(bot) then
+		local nLane1, nLane2 = LANE_TOP, LANE_MID
+		if 	   botActiveMode == BOT_MODE_PUSH_TOWER_TOP then nLane1, nLane2 = LANE_MID, LANE_BOT
+		elseif botActiveMode == BOT_MODE_PUSH_TOWER_MID then nLane1, nLane2 = LANE_TOP, LANE_BOT
+		elseif botActiveMode == BOT_MODE_PUSH_TOWER_BOT then nLane1, nLane2 = LANE_TOP, LANE_MID
+		end
+		
+		local fLaneFrontAmount1 = 1 - GetLaneFrontAmount(GetOpposingTeam(), nLane1, false)
+		local fLaneFrontAmount2 = 1 - GetLaneFrontAmount(GetOpposingTeam(), nLane2, false)
+		if fLaneFrontAmount1 > 0.75 or fLaneFrontAmount2 > 0.75 then
+			return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+		end
+	end
+
+	if J.IsDefending(bot) then
+		local nLane = LANE_MID
+		if botActiveMode == BOT_MODE_DEFEND_TOWER_TOP then nLane = LANE_TOP end
+		if botActiveMode == BOT_MODE_DEFEND_TOWER_BOT then nLane = LANE_BOT end
+
+		local hBuilding = J.GetFurthestBuildingAlongLane(GetTeam(), nLane)
+
+		if  J.IsValidBuilding(hBuilding)
+		and J.CanBeAttacked(hBuilding)
+		and J.GetHP(hBuilding) >= 0.4
+		and GetUnitToUnitDistance(hBuilding, GetAncient(GetTeam())) <= 2500
+		then
+			local vBuildingLocation = hBuilding:GetLocation()
+			local nInRangeEnemy = J.GetEnemiesNearLoc(vBuildingLocation, 1200)
+			local nLocationAoE1 = bot:FindAoELocation(true, true , hBuilding:GetLocation(), 0, 1200, 0, 0)
+			local nLocationAoE2 = bot:FindAoELocation(true, false, hBuilding:GetLocation(), 0, 1200, 0, 0)
+
+			local bShouldUseHorn = false
+			local nUnitList = GetUnitList(UNIT_LIST_ENEMIES)
+			for _, enemy in pairs(nUnitList) do
+				if J.IsValid(enemy) and J.IsInRange(enemy, hBuilding, 1200) then
+					local sEnemyUnitName = enemy:GetUnitName()
+					local tSameUnitTypes = J.GetSameUnitType(hBuilding, 900, sEnemyUnitName, false)
+
+					if string.find(sEnemyUnitName, 'shadow_shaman_ward') then
+						if #tSameUnitTypes >= 5 then
+							bShouldUseHorn = true
+							break
+						end
+					elseif string.find(sEnemyUnitName, 'eidolon') then
+						if #tSameUnitTypes >= 6 then
+							bShouldUseHorn = true
+							break
+						end
+					elseif string.find(sEnemyUnitName, 'furion_treant') then
+						if #tSameUnitTypes >= 8 then
+							bShouldUseHorn = true
+							break
+						end
+					elseif string.find(sEnemyUnitName, 'warlock_golem') then
+						bShouldUseHorn = true
+						break
+					elseif string.find(sEnemyUnitName, 'lone_druid_bear') then
+						bShouldUseHorn = true
+						break
+					elseif string.find(sEnemyUnitName, 'npc_dota_brewmaster_') then
+						bShouldUseHorn = true
+						break
+					end
+				end
+			end
+
+			if bShouldUseHorn
+			or #nInRangeEnemy > 0
+			or nLocationAoE1.count >= 3
+			or nLocationAoE2.count >= 5
+			then
+				return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+			end
+		end
+	end
+
+	if J.IsDoingRoshan(bot) then
+		if  J.IsRoshan(botTarget)
+		and J.CanBeAttacked(botTarget)
+		and J.IsInRange(bot, botTarget, 800)
+		and bAttacking
+		then
+			return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+		end
+	end
+
+	if J.IsDoingTormentor(bot) then
+		if J.IsTormentor(botTarget)
+		and J.IsInRange(bot, botTarget, 800)
+		and bAttacking
+		then
+			return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+		end
+	end
+
+	if J.Item.GetEmptyInventoryAmount(bot) == 0 and bot:GetStashValue() > 0 then
+		return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+	end
+
+	return BOT_ACTION_DESIRE_NONE
+end
+
 X.ConsiderItemDesire["item_hurricane_pike"] = function( hItem )
 
 	local nCastRange = hItem:GetCastRange()
@@ -3235,6 +3436,7 @@ X.ConsiderItemDesire["item_meteor_hammer"] = function( hItem )
 	local nRadius = hItem:GetSpecialValueInt('impact_radius')
 	local nChannelTime = hItem:GetSpecialValueInt('AbilityChannelTime')
 	local nLandTime = hItem:GetSpecialValueFloat('land_time')
+	local fManaAfter = J.GetManaAfter(hItem:GetManaCost())
 
 	local bIsFallenSky = hItem:GetName() == 'item_fallen_sky'
 
@@ -3293,21 +3495,27 @@ X.ConsiderItemDesire["item_meteor_hammer"] = function( hItem )
         and J.CanBeAttacked(botTarget)
         and J.IsInRange(bot, botTarget, nCastRange)
         and J.CanCastOnNonMagicImmune(botTarget)
-		and J.IsDisabled(botTarget)
         and not botTarget:HasModifier('modifier_abaddon_borrowed_time')
 		and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
 		then
 			if bIsFallenSky then
-				local nInRangeAlly = J.GetAlliesNearLoc(bot:GetLocation(), 1200)
-				local nInRangeEnemy = J.GetAlliesNearLoc(bot:GetLocation(), 1200)
+				local nInRangeAlly = J.GetAlliesNearLoc(botTarget:GetLocation(), 1200)
+				local nInRangeEnemy = J.GetAlliesNearLoc(botTarget:GetLocation(), 1200)
 				if #nInRangeAlly >= #nInRangeEnemy then
 					return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation(), ITEM_TARGET_TYPE_POINT
 				end
 			else
-				return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation(), ITEM_TARGET_TYPE_POINT
+				if J.IsDisabled(enemyHero)
+				or enemyHero:GetCurrentMovementSpeed() <= 275
+				or not J.IsMoving(enemyHero)
+				then
+					return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation(), ITEM_TARGET_TYPE_POINT
+				end
 			end
 		end
 	end
+
+	local nEnemyCreeps = bot:GetNearbyCreeps(Min(nCastRange + 300, 1600), true)
 
 	if J.IsPushing(bot) then
 		if J.IsValidBuilding(botTarget)
@@ -3316,8 +3524,74 @@ X.ConsiderItemDesire["item_meteor_hammer"] = function( hItem )
 		and not string.find(botTarget:GetUnitName(), 'fillers')
 		then
 			if bAttacking or botTarget:GetHealthRegen() == 0 then
-				return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation(), ITEM_TARGET_TYPE_POINT
+				local nInRangeAlly = J.GetAlliesNearLoc(botTarget:GetLocation(), 1200)
+				local nInRangeEnemy = J.GetAlliesNearLoc(botTarget:GetLocation(), 1200)
+				if #nInRangeAlly > #nInRangeEnemy or not bIsFallenSky then
+					local vLocation = botTarget:GetLocation()
+					local creepCount = 0
+					for _, creep in pairs(nEnemyCreeps) do
+						if J.IsValid(creep) and J.IsInRange(bot, creep, nCastRange) and not J.IsRunning(creep) then
+							local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius, 0, 0)
+							if nLocationAoE.count > creepCount and J.GetDistance(nLocationAoE.targetloc, botTarget:GetLocation()) < nRadius then
+								vLocation = nLocationAoE.targetloc
+								creepCount = nLocationAoE.count
+							end
+						end
+					end
+	
+					return BOT_ACTION_DESIRE_HIGH, vLocation, ITEM_TARGET_TYPE_POINT
+				end
 			end
+		end
+	end
+
+    if J.IsDefending(bot) and bAttacking and fManaAfter > 0.3 then
+        for _, creep in pairs(nEnemyCreeps) do
+            if J.IsValid(creep) and J.CanBeAttacked(creep) and not J.IsRunning(creep) then
+                local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius, 0, 0)
+                if (nLocationAoE.count >= 4)
+                or (nLocationAoE.count >= 3 and string.find(creep:GetUnitName(), 'upgraded'))
+                then
+                    return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, ITEM_TARGET_TYPE_POINT
+                end
+            end
+        end
+    end
+
+    if J.IsFarming(bot) and bAttacking and fManaAfter > 0.2 then
+        for _, creep in pairs(nEnemyCreeps) do
+            if J.IsValid(creep) and J.CanBeAttacked(creep) and not J.IsRunning(creep) then
+                local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius, 0, 0)
+                if (nLocationAoE.count >= 3)
+                or (nLocationAoE.count >= 2 and creep:IsAncientCreep())
+                or (nLocationAoE.count >= 1 and creep:GetHealth() > bot:GetAttackDamage() * 5)
+                then
+                    return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, ITEM_TARGET_TYPE_POINT
+                end
+            end
+        end
+    end
+
+    if J.IsDoingRoshan(bot) then
+		if  J.IsRoshan(botTarget)
+		and J.CanBeAttacked(botTarget)
+		and J.IsInRange(bot, botTarget, nCastRange)
+        and J.CanCastOnNonMagicImmune(botTarget)
+		and botTarget:GetAttackTarget() ~= bot
+		and bAttacking
+        and fManaAfter > 0.3
+		then
+			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation(), ITEM_TARGET_TYPE_POINT
+		end
+	end
+
+    if J.IsDoingTormentor(bot) then
+		if  J.IsTormentor(botTarget)
+        and J.IsInRange(bot, botTarget, nCastRange)
+        and bAttacking
+        and fManaAfter > 0.2
+		then
+			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation(), ITEM_TARGET_TYPE_POINT
 		end
 	end
 
@@ -4081,6 +4355,61 @@ X.ConsiderItemDesire["item_rod_of_atos"] = function( hItem )
 	return BOT_ACTION_DESIRE_NONE
 end
 
+X.ConsiderItemDesire["item_roshans_banner"] = function( hItem )
+	
+	local nCastRange = hItem:GetCastRange()
+	local nRadius = hItem:GetSpecialValueInt('radius')
+
+	if J.IsPushing(bot) and J.GetNumOfAliveHeroes(true) > 0 then
+		local nLane = LANE_MID
+		if botActiveMode == BOT_MODE_PUSH_TOWER_TOP then nLane = LANE_TOP end
+		if botActiveMode == BOT_MODE_PUSH_TOWER_BOT then nLane = LANE_BOT end
+
+		local hBuilding = (J.IsValidBuilding(botTarget) and botTarget:IsTower() and botTarget) or J.GetFurthestBuildingAlongLane(GetOpposingTeam(), nLane)
+
+		local function IsBannerNearby(vLocation)
+			local nUnitList = GetUnitList(UNIT_LIST_ALLIES)
+			for _, unit in pairs(nUnitList) do
+				if J.IsValid(unit) and string.find(unit:GetUnitName(), 'roshans_banner') and GetUnitToLocationDistance(unit, vLocation) <= 1200 then
+					return true
+				end
+			end
+			return false
+		end
+
+		if  J.IsValidBuilding(hBuilding)
+		and J.CanBeAttacked(hBuilding)
+		and J.GetHP(hBuilding) > 0.3
+		and not IsBannerNearby(hBuilding:GetLocation())
+		then
+			if GetUnitToUnitDistance(hBuilding, GetAncient(GetOpposingTeam())) > 2500 then return BOT_ACTION_DESIRE_NONE end
+
+			local nAllyLaneCreeps = bot:GetNearbyLaneCreeps(1600, false)
+			local nCreepCount, bHasSiege = 0, false
+			for _, creep in pairs(nAllyLaneCreeps) do
+				if  J.IsValid(creep)
+				and J.IsInRange(creep, hBuilding, nRadius)
+				and not creep:HasModifier('modifier_fountain_glyph')
+				then
+					nCreepCount = nCreepCount + 1
+					if string.find(creep:GetUnitName(), 'siege') then bHasSiege = true end
+				end
+			end
+
+			if nCreepCount >= 3 or (bHasSiege and hBuilding:GetHealthRegen() < 10) or (nCreepCount > 0 and hBuilding:HasModifier('modifier_fountain_glyph')) then
+				local fAmountAlongLane = GetAmountAlongLane(nLane, hBuilding:GetLocation())
+				local vLocationAlongLane = GetLocationAlongLane(nLane, Max(0, fAmountAlongLane.amount - 0.07))
+				local vLocation = J.VectorTowards(hBuilding:GetLocation(), vLocationAlongLane, nRadius)
+				if GetUnitToLocationDistance(bot, vLocation) < nCastRange * 1.5 then
+					return BOT_ACTION_DESIRE_HIGH, vLocation, ITEM_TARGET_TYPE_POINT
+				end
+			end
+		end
+	end
+
+	return BOT_ACTION_DESIRE_NONE
+end
+
 X.ConsiderItemDesire["item_satanic"] = function( hItem )
 
 	if J.IsGoingOnSomeone(bot) then
@@ -4389,6 +4718,12 @@ X.ConsiderItemDesire["item_silver_edge"] = function( hItem )
 
 end
 
+X.ConsiderItemDesire['item_skypiercer'] = function( hItem )
+
+	return X.ConsiderItemDesire["item_heavens_halberd"]( hItem )
+
+end
+
 X.ConsiderItemDesire['item_smoke_of_deceit'] = function( hItem )
 	local nRadius = hItem:GetSpecialValueInt('application_radius')
 
@@ -4582,6 +4917,12 @@ X.ConsiderItemDesire["item_spirit_vessel"] = function( hItem )
 	return BOT_ACTION_DESIRE_NONE
 end
 
+X.ConsiderItemDesire["item_starforge"] = function( hItem )
+
+	return X.ConsiderItemDesire["item_meteor_hammer"]( hItem )
+
+end
+
 X.ConsiderItemDesire["item_swift_blink"] = function( hItem )
 
 	return X.ConsiderItemDesire["item_blink"]( hItem )
@@ -4750,7 +5091,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 					if unit:IsHero() and not J.IsSuspiciousIllusion(unit) then
 						attackingDamage = attackingDamage + unit:GetEstimatedDamageToTarget(true, bot, 5.0 + fTimeToReach, DAMAGE_TYPE_ALL)
 					else
-						attackingDamage = attackingDamage + bot:GetActualIncomingDamage((unit:GetAttackDamage() / unit:GetSecondsPerAttack()) * (5 + fTimeToReach), DAMAGE_TYPE_PHYSICAL)
+						attackingDamage = attackingDamage + (bot:GetActualIncomingDamage(unit:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL) / unit:GetSecondsPerAttack()) * (5 + fTimeToReach)
 					end
 				end
 			end
@@ -5245,6 +5586,83 @@ X.ConsiderItemDesire["item_ash_legion_shield"] = function( hItem )
 	return BOT_ACTION_DESIRE_NONE
 end
 
+local tBarriers = {
+	'modifier_item_ash_legion_shield',
+	'modifier_item_consecreated_wraps_effect',
+	'modifier_item_glimmer_cape_fade',
+	'modifier_item_pavise_shield',
+	'modifier_item_pipe_barrier',
+	'modifier_item_royale_with_cheese',
+	'modifier_rune_shield',
+	'modifier_legion_commander_overwhelming_odds_shield',
+	'modifier_ember_spirit_flame_guard',
+	'modifier_vengefulspirit_nether_swap_damage_reduction',
+	'modifier_crystal_maiden_crystal_nova_barrier',
+	'modifier_obsidian_destroyer_objurgation_barrier',
+	'modifier_oracle_diviners_deck_the_tower',
+	'modifier_skywrath_mage_shard_bonus_counter',
+	'modifier_tinker_defense_matrix',
+	'modifier_abaddon_aphotic_shield',
+	'modifier_marci_bodyguarded',
+	'modifier_pangolier_shield_crash_buff',
+	'modifier_void_spirit_resonant_pulse_physical_buff',
+}
+X.ConsiderItemDesire["item_brick"] = function( hItem )
+
+	local nCastRange = hItem:GetCastRange()
+	local nDamage = hItem:GetSpecialValueInt('damage')
+	local nSpeed = hItem:GetSpecialValueInt('projectile_speed')
+
+	for _, enemyHero in pairs(nEnemyHeroes) do
+		if J.IsValidHero(enemyHero)
+		and J.CanBeAttacked(enemyHero)
+		and J.IsInRange(bot, enemyHero, nCastRange + 300)
+		and J.CanCastOnNonMagicImmune(enemyHero)
+		and J.CanCastOnTargetAdvanced(enemyHero)
+		then
+			local eta = (GetUnitToUnitDistance(bot, enemyHero) / nSpeed)
+			if  J.WillKillTarget(enemyHero, nDamage, DAMAGE_TYPE_PHYSICAL, eta)
+			and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
+			and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
+			and not enemyHero:HasModifier('modifier_enigma_black_hole_pull')
+			and not enemyHero:HasModifier('modifier_faceless_void_chronosphere_freeze')
+			and not enemyHero:HasModifier('modifier_oracle_false_promise_timer')
+			and not enemyHero:HasModifier('modifier_templar_assassin_refraction_absorb')
+			then
+				return BOT_ACTION_DESIRE_HIGH, enemyHero, ITEM_TARGET_TYPE_UNIT
+            end
+		end
+	end
+
+	if J.IsGoingOnSomeone(bot) then
+        if  J.IsValidHero(botTarget)
+        and J.CanBeAttacked(botTarget)
+        and J.IsInRange(bot, botTarget, nCastRange)
+		and not J.IsDisabled(botTarget)
+        and not botTarget:HasModifier('modifier_abaddon_borrowed_time')
+        and not botTarget:HasModifier('modifier_dazzle_shallow_grave')
+        and not botTarget:HasModifier('modifier_oracle_false_promise_timer')
+        and not botTarget:HasModifier('modifier_templar_assassin_refraction_absorb')
+        then
+			if botTarget:HasModifier('modifier_item_sphere_target') then
+				return BOT_ACTION_DESIRE_HIGH, botTarget, ITEM_TARGET_TYPE_UNIT
+			end
+
+			if  J.CanCastOnNonMagicImmune(botTarget)
+			and J.CanCastOnTargetAdvanced(botTarget)
+			then
+				for i = 1, #tBarriers do
+					if botTarget:HasModifier(tBarriers[i]) then
+						return BOT_ACTION_DESIRE_HIGH, botTarget, ITEM_TARGET_TYPE_UNIT
+					end
+				end
+			end
+        end
+	end
+
+	return BOT_ACTION_DESIRE_NONE
+end
+
 X.ConsiderItemDesire["item_demonicon"] = function(hItem)
 
     if J.IsGoingOnSomeone(bot) then
@@ -5448,6 +5866,71 @@ X.ConsiderItemDesire["item_flayers_bota"] = function( hItem )
 		and bAttacking
 		then
 			return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+		end
+	end
+
+	return BOT_ACTION_DESIRE_NONE
+end
+
+X.ConsiderItemDesire["item_flicker"] = function( hItem )
+
+	if bot:DistanceFromFountain() < 1200 or bot:IsRooted() then return BOT_ACTION_DESIRE_NONE end
+
+	local nMinRange = hItem:GetSpecialValueInt('min_range')
+	local nMaxRange = hItem:GetSpecialValueInt('max_range')
+
+	if J.IsStuck(bot) then
+		return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+	end
+
+    if not bot:IsMagicImmune() then
+        if J.IsStunProjectileIncoming(bot, 400)
+        or (not bot:HasModifier('modifier_sniper_assassinate') and J.IsWillBeCastUnitTargetSpell(bot, 400))
+        or (J.GetAttackProjectileDamageByRange(bot, 400) > bot:GetHealth())
+        then
+            return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+        end
+    end
+
+	if J.IsGoingOnSomeone(bot) then
+		if J.IsValidHero(botTarget) then
+			if J.IsDisabled(bot) or bot:GetBaseMovementSpeed() > bot:GetCurrentMovementSpeed() then
+				return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+			end
+
+			if  J.CanBeAttacked(botTarget)
+			and J.IsInRange(bot, botTarget, botAttackRange + nMaxRange)
+			and not J.IsInRange(bot, botTarget, botAttackRange)
+			and J.IsChasingTarget(bot, botTarget)
+			and not J.IsDisabled(botTarget)
+			and not J.IsSuspiciousIllusion(botTarget)
+			and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+			then
+				return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+			end
+		end
+	end
+
+	if J.IsRetreating(bot) and not J.IsRealInvisible(bot) then
+		for _, enemyHero in pairs(nEnemyHeroes) do
+			if J.IsValidHero(enemyHero)
+			and J.IsInRange(bot, enemyHero, 1200)
+			and not J.IsDisabled(enemyHero)
+			and not enemyHero:IsDisarmed()
+			and bot:DistanceFromFountain() > 1200
+			and bot:WasRecentlyDamagedByHero(enemyHero, 2.0)
+			then
+				if bot:IsFacingLocation(J.GetTeamFountain(), 45) then
+					return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+				end
+
+				if  not bot:IsFacingLocation(enemyHero:GetLocation(), 150)
+				and J.IsDisabled(bot)
+				and (bot:WasRecentlyDamagedByHero(enemyHero, 1.0) or J.IsInRange(bot, enemyHero, enemyHero:GetAttackRange() + 150))
+				then
+					return BOT_ACTION_DESIRE_HIGH, nil, ITEM_TARGET_TYPE_NONE
+				end
+			end
 		end
 	end
 
@@ -6439,43 +6922,6 @@ X.ConsiderItemDesire["item_ironwood_tree"] = function( hItem )
 		sCastMotive = 'GG'
 		return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
 	end
-
-	return BOT_ACTION_DESIRE_NONE
-
-end
-
---闪灵
-X.ConsiderItemDesire["item_flicker"] = function( hItem )
-
-	if bot:DistanceFromFountain() < 600 or bot:IsRooted() then return BOT_ACTION_DESIRE_NONE end
-
-	local nCastRange = 600
-	local sCastType = 'none'
-	local hEffectTarget = nil
-	local sCastMotive = nil
-	local nInRangeEnmyList = bot:GetNearbyHeroes( 800, true, BOT_MODE_NONE )
-
-	if J.IsGoingOnSomeone( bot )
-	then
-		if J.IsValidHero( botTarget )
-			and ( bot:IsSilenced() or bot:IsRooted() )
-		then
-			hEffectTarget = bot
-			sCastMotive = '驱散沉默或缠绕'
-			return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
-		end
-	end
-
-
-	if J.IsRetreating( bot )
-		and bot:WasRecentlyDamagedByAnyHero( 3.0 )
-		and #nInRangeEnmyList >= 1
-	then
-		hEffectTarget = bot
-		sCastMotive = "撤退"
-		return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
-	end
-
 
 	return BOT_ACTION_DESIRE_NONE
 
@@ -7614,21 +8060,61 @@ X.ConsiderItemDesire["item_outworld_staff"] = function( hItem )
 	return BOT_ACTION_DESIRE_NONE
 end
 
-function X.IsTargetedByEnemy( building )
+function X.IsTargetedByEnemy(hUnit)
+	local fUnitCount = 0
+	local fHeroCount = 0
+	local fCreepCount = 0
 
-	local heroList = GetUnitList( UNIT_LIST_ENEMY_HEROES )
-	for _, hero in pairs( heroList )
-	do
-		if J.IsValidHero(hero)
-		and ( GetUnitToUnitDistance( building, hero ) <= hero:GetAttackRange() + 200
-			and hero:GetAttackTarget() == building )
+	local nUnitList = GetUnitList(UNIT_LIST_ENEMIES)
+	for _, unit in pairs(nUnitList) do
+		if  J.IsValid(unit)
+		and GetUnitToUnitDistance(unit, hUnit) <= unit:GetAttackRange() + 500
+		and unit:GetAttackTarget() == hUnit
+		and not unit:HasModifier('modifier_teleporting')
 		then
-			return true
+			local sUnitName = unit:GetUnitName()
+
+			local bIsWeak = hUnit:IsTower() and hUnit:GetAttackTarget() == unit and hUnit:GetAttackDamage() * 2.5 > unit:GetHealth()
+
+			local bCreepSuper = string.find(sUnitName, 'upgraded')
+			local bCreepMega  = string.find(sUnitName, 'upgraded_mega')
+
+			if bIsWeak then
+				-- don't consider
+			elseif J.IsValidHero(unit) then
+				local bIsCore = J.IsCore(unit)
+				if J.IsSuspiciousIllusion(unit) then
+					fHeroCount = fHeroCount + 0.33
+					fUnitCount = fUnitCount + (bIsCore and 0.33 or 0.33/2)
+				else
+					fHeroCount = fHeroCount + 1
+					fUnitCount = fUnitCount + (bIsCore and 1 or 1/2)
+				end
+			elseif string.find(sUnitName, 'upgraded') then
+				fUnitCount  = fUnitCount  + 0.34
+				fCreepCount = fCreepCount + 0.34
+			elseif string.find(sUnitName, 'warlock_golem')
+				or string.find(sUnitName, 'thunderhide')
+				or string.find(sUnitName, 'shadow_shaman_ward') and unit:GetAttackDamage() >= 500
+			then
+				fUnitCount  = fUnitCount  + 1
+				fCreepCount = fCreepCount + 1
+			elseif string.find(sUnitName, 'lone_druid_bear') then
+				fHeroCount = fHeroCount + 1
+				fUnitCount = fUnitCount + 1
+			elseif unit:IsCreep()
+				or unit:IsAncientCreep()
+				or unit:IsDominated()
+				or unit:HasModifier('modifier_chen_holy_persuasion')
+				or unit:HasModifier('modifier_dominated')
+			then
+				fUnitCount  = fUnitCount  + 0.2
+				fCreepCount = fCreepCount + 0.2
+			end
 		end
 	end
 
-	return false
-
+	return fUnitCount >= 1, fUnitCount, fHeroCount, fCreepCount
 end
 
 function X.IsHeroVisible(hHeroList, nRadius, sHeroName)
@@ -7718,6 +8204,7 @@ end
 
 local function DisruptTeleport(hUnit)
 	if not J.IsValidHero(hUnit) then return false end
+	if J.IsInLaningPhase() then return false end
 
 	if J.GetModifierTime(bot, 'modifier_teleporting') < 0.5
 	or J.GetModifierTime(bot, 'modifier_teleporting') > 2.0
@@ -7760,20 +8247,62 @@ local function DisruptTeleport(hUnit)
 	return false
 end
 
+local nGlyphChargesMax = 2
+local nGlyphDuration = 7
+local fGlyphRechargeTime = 360
+local fGlyphStartTime = (GetGameMode() == 23) and 210 or 180
+
+local nGlyphCharges = 0
+local bGlyphWasActive = false
+local fGlyphRechargeStart = fGlyphStartTime - fGlyphRechargeTime
+local fGlyphLastRemaining = 0
+local fLastGlyphUse = -math.huge
+
+local function UpdateGlyphCharges()
+	while nGlyphCharges < nGlyphChargesMax and fGlyphRechargeStart and DotaTime() - fGlyphRechargeStart >= fGlyphRechargeTime do
+		nGlyphCharges = nGlyphCharges + 1
+		if nGlyphCharges < nGlyphChargesMax then
+			fGlyphRechargeStart = fGlyphRechargeStart + fGlyphRechargeTime
+		else
+			fGlyphRechargeStart = nil
+		end
+	end
+
+	local hAncient = GetAncient(GetTeam())
+	local bActive = hAncient ~= nil and hAncient:HasModifier('modifier_fountain_glyph')
+
+	-- might've refreshed
+	local fRemaining = 0
+	if bActive then fRemaining = J.GetModifierTime(hAncient, 'modifier_fountain_glyph') or 0 end
+
+	local bNewUse = (bActive and not bGlyphWasActive) or (bActive and fRemaining > fGlyphLastRemaining + 0.5)
+
+	if bNewUse then
+		fLastGlyphUse = DotaTime()
+		if nGlyphCharges > 0 then
+			if nGlyphCharges == nGlyphChargesMax then fGlyphRechargeStart = DotaTime() end
+			nGlyphCharges = nGlyphCharges - 1
+		end
+	end
+
+	bGlyphWasActive = bActive
+	fGlyphLastRemaining = fRemaining
+end
+
 local function UseGlyph()
 
-	if GetGlyphCooldown( ) > 0
-		or DotaTime() < 60
-		or bot ~= GetTeamMember( 1 )
-		or not GetTeamMember( 2 ):IsBot()
-		or not GetTeamMember( 3 ):IsBot()
-		or not GetTeamMember( 4 ):IsBot()
-		or not GetTeamMember( 5 ):IsBot()
+	UpdateGlyphCharges()
+
+	if GetGlyphCooldown() > 0
+	or DotaTime() - fLastGlyphUse < nGlyphDuration
+	or DotaTime() < 60
+	or J.IsHumanPlayerInTeam(GetTeam())
+	or J.GetFirstBotInTeam() ~= bot
 	then
 		return
 	end
 
-	local T1 = {
+	local hTowerList = {
 		TOWER_TOP_1,
 		TOWER_MID_1,
 		TOWER_BOT_1,
@@ -7787,47 +8316,104 @@ local function UseGlyph()
 		TOWER_BASE_2
 	}
 
-	for _, t in pairs( T1 )
-	do
-		local tower = GetTower( GetTeam(), t )
-		if tower ~= nil and tower:GetHealth() > 0
-			and tower:GetHealth() / tower:GetMaxHealth() < 0.36
-			and tower:CanBeSeen()
-			and X.IsTargetedByEnemy(tower)
-		then
-			bot:ActionImmediate_Glyph( )
-			return
+	local vTeamFightLocation = J.GetTeamFightLocation(bot)
+	local bIsEarlyGame, bIsLateGame = J.IsEarlyGame(), J.IsLateGame()
+	local fNextCharge = fGlyphRechargeStart and (fGlyphRechargeStart + fGlyphRechargeTime - DotaTime()) or math.huge
+
+	-- if math.floor(DotaTime()) % 2 == 0 then
+	-- 	local team = GetTeam()==TEAM_RADIANT and 'RADIANT' or 'DIRE'
+	-- 	print(team, nGlyphCharges, fNextCharge)
+	-- end
+
+	for i, t in ipairs(hTowerList) do
+		local hTower = GetTower(GetTeam(), t)
+		if J.IsValidBuilding(hTower) then
+			local fTowerHP = J.GetHP(hTower)
+			local bIsTargetedByEnemy = X.IsTargetedByEnemy(hTower)
+			local bIsTier1 = i <= 3
+			local bIsTier2 = i >= 4 and i <= 6
+			local bIsTier3 = i >= 7 and i <= 9
+			local bIsTierLow = bIsTier1 or bIsTier2
+
+			local nLocationAoE = bot:FindAoELocation(true, false, hTower:GetLocation(), 0, 700, 0, 0)
+
+			if bIsTargetedByEnemy and fTowerHP < 0.35 then
+				if nGlyphCharges >= 2 then
+					if (bIsTier1 and (not bIsLateGame))
+					or (bIsTier2 and (not bIsLateGame or nLocationAoE.count >= 6))
+					or (not bIsTierLow)
+					then
+						bot:ActionImmediate_Glyph()
+						return
+					end
+				else
+					if (not bIsTierLow)
+					or (bIsTierLow and bIsEarlyGame)
+					or (fNextCharge <= 12 and bIsTierLow)
+					or (fNextCharge <=  5 and bIsTier1)
+					then
+						bot:ActionImmediate_Glyph()
+						return
+					end
+				end
+			end
+
+			if nGlyphCharges >= 2 then
+				if bIsTier2 or bIsTier3 then -- 2,3 for the split attack
+					local nCanBeAttackedEnemyCount = 0
+					local nInRangeEnemy = J.GetEnemiesNearLoc(hTower:GetLocation(), 600)
+					for _, enemy in pairs(nInRangeEnemy) do
+						if  J.IsValidHero(enemy)
+						and J.CanBeAttacked(enemy)
+						and not enemy:HasModifier('modifier_abaddon_borrowed_time')
+						and not enemy:HasModifier('modifier_dazzle_shallow_grave')
+						and not enemy:HasModifier('modifier_naga_siren_song_of_the_siren')
+						and not enemy:HasModifier('modifier_necrolyte_reapers_scythe')
+						and not enemy:HasModifier('modifier_oracle_false_promise_timer')
+						and not enemy:HasModifier('modifier_troll_warlord_battle_trance')
+						and not enemy:HasModifier('modifier_ursa_enrage')
+						and not enemy:HasModifier('modifier_winter_wyvern_winters_curse')
+						and not enemy:HasModifier('modifier_winter_wyvern_cold_embrace')
+						and enemy:GetHealthRegen() < hTower:GetAttackDamage() * 2
+						then
+							nCanBeAttackedEnemyCount = nCanBeAttackedEnemyCount + 1
+						end
+					end
+	
+					if vTeamFightLocation and GetUnitToLocationDistance(hTower, vTeamFightLocation) <= 700 and nCanBeAttackedEnemyCount >= 2 then
+						bot:ActionImmediate_Glyph()
+						return
+					end
+				end
+			end
 		end
 	end
 
-
-	local MeleeBarrack = {
+	local hBarracksList = {
 		BARRACKS_TOP_MELEE,
 		BARRACKS_MID_MELEE,
 		BARRACKS_BOT_MELEE
 	}
 
-	for _, b in pairs( MeleeBarrack )
-	do
-		local barrack = GetBarracks( GetTeam(), b )
-		if barrack ~= nil and barrack:GetHealth() > 0
-			and barrack:GetHealth() / barrack:GetMaxHealth() < 0.5
-			and X.IsTargetedByEnemy( barrack )
+	for _, b in pairs(hBarracksList) do
+		local hBarrack = GetBarracks(GetTeam(), b)
+		if  J.IsValidBuilding(hBarrack)
+		and J.GetHP(hBarrack) < 0.5
+		and X.IsTargetedByEnemy(hBarrack)
 		then
-			bot:ActionImmediate_Glyph( )
+			bot:ActionImmediate_Glyph()
 			return
 		end
 	end
 
-	local Ancient = GetAncient( GetTeam() )
-	if Ancient ~= nil and Ancient:GetHealth() > 0
-		and Ancient:GetHealth() / Ancient:GetMaxHealth() < 0.5
-		and X.IsTargetedByEnemy( Ancient )
+	local hAncient = GetAncient(GetTeam())
+	if  J.IsValidBuilding(hAncient)
+	and J.GetHP(hAncient) < 0.5
+	and X.IsTargetedByEnemy(hAncient)
 	then
-		bot:ActionImmediate_Glyph( )
+		bot:ActionImmediate_Glyph()
 		return
 	end
-
 end
 
 -- store some bot values for last n sec

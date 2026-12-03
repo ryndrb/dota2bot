@@ -518,6 +518,8 @@ function X.ConsiderFiendsGate()
 		end
 	end
 
+    if true then return BOT_ACTION_DESIRE_NONE end -- 7.42+ removed 'abyssal_underlord_portal_warp' (and others) from bots spell list ; adding it via vscript doesn't work
+
     local tAverageDistance = {0, 0, 0}
     local tPushCount = {0, 0, 0}
 

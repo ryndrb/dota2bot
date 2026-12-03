@@ -57,6 +57,45 @@ local HeroBuild = {
 				"item_bracer", "item_satanic",
 			},
         },
+        [2] = {
+            ['talent'] = {
+				[1] = {
+					['t25'] = {10, 0},
+					['t20'] = {10, 0},
+					['t15'] = {10, 0},
+					['t10'] = {0, 10},
+				}
+            },
+            ['ability'] = {
+				[1] = {2,3,2,1,2,6,2,3,3,3,6,1,1,1,6},
+            },
+            ['buy_list'] = {
+				"item_tango",
+				"item_double_branches",
+				"item_quelling_blade",
+			
+				"item_magic_wand",
+				"item_bracer",
+				"item_phase_boots",
+				"item_armlet",
+				"item_black_king_bar",--
+				"item_heart",--
+				"item_aghanims_shard",
+				"item_skypiercer",--
+				"item_basher",
+				"item_satanic",--
+				"item_berserkers_sabatons",--
+				"item_moon_shard",
+				"item_abyssal_blade",--
+				"item_ultimate_scepter_2",
+			},
+            ['sell_list'] = {
+				"item_quelling_blade", "item_heart",
+				"item_bracer", "item_skypiercer",
+				"item_magic_wand", "item_basher",
+				"item_magic_wand", "item_abyssal_blade",
+			},
+        },
     },
     ['pos_2'] = {
         [1] = {
@@ -98,6 +137,46 @@ local HeroBuild = {
 				"item_magic_wand", "item_sange_and_yasha",
 				"item_bracer", "item_assault",
 				"item_bottle", "item_satanic",
+			},
+        },
+        [2] = {
+            ['talent'] = {
+				[1] = {
+					['t25'] = {10, 0},
+					['t20'] = {10, 0},
+					['t15'] = {10, 0},
+					['t10'] = {0, 10},
+				}
+            },
+            ['ability'] = {
+				[1] = {2,3,2,1,2,6,2,3,3,3,6,1,1,1,6},
+            },
+            ['buy_list'] = {
+				"item_tango",
+				"item_double_branches",
+				"item_quelling_blade",
+			
+				"item_bottle",
+				"item_magic_wand",
+				"item_bracer",
+				"item_phase_boots",
+				"item_armlet",
+				"item_black_king_bar",--
+				"item_heart",--
+				"item_aghanims_shard",
+				"item_skypiercer",--
+				"item_basher",
+				"item_satanic",--
+				"item_berserkers_sabatons",--
+				"item_moon_shard",
+				"item_abyssal_blade",--
+				"item_ultimate_scepter_2",
+			},
+            ['sell_list'] = {
+				"item_quelling_blade", "item_black_king_bar",
+				"item_bracer", "item_heart",
+				"item_magic_wand", "item_skypiercer",
+				"item_bottle", "item_basher",
 			},
         },
     },

@@ -109,6 +109,13 @@ function X.MinionThink(hMinionUnit)
 			return
 		end
 
+		if  bot:GetUnitName() == 'npc_dota_hero_morphling'
+		and hMinionUnit:GetUnitName() ~= 'npc_dota_hero_morphling'
+		and string.find(hMinionUnit:GetUnitName(), 'npc_dota_hero_')
+		then
+			return
+		end
+
 		-- Illusions; No Spells
 		if (hMinionUnit:IsIllusion() and hMinionUnit:GetUnitName() ~= 'npc_dota_hero_vengefulspirit')
 		or U.IsMinionWithNoSkill(hMinionUnit)

@@ -19,13 +19,44 @@ local HeroBuild = {
     ['pos_1'] = {
         [1] = {
             ['talent'] = {
-                [1] = {},
+                [1] = {
+					['t25'] = {10, 0},
+					['t20'] = {0, 10},
+					['t15'] = {10, 0},
+					['t10'] = {10, 0},
+				},
             },
             ['ability'] = {
-                [1] = {},
+				[1] = {1,3,1,2,1,6,1,3,3,3,6,2,2,2,6},
             },
-            ['buy_list'] = {},
-            ['sell_list'] = {},
+            ['buy_list'] = {
+				"item_tango",
+                "item_double_circlet",
+                "item_double_branches",
+                "item_faerie_fire",
+			
+                "item_magic_wand",
+                "item_power_treads",
+                "item_specialists_array",
+                "item_witch_blade",
+				"item_blink",
+				"item_black_king_bar",--
+                "item_devastator",--
+				"item_aghanims_shard",
+                "item_hydras_breath",--
+                "item_skadi",--
+                "item_sphere",--
+				"item_moon_shard",
+				"item_overwhelming_blink",--
+				"item_ultimate_scepter_2",
+			},
+            ['sell_list'] = {
+                "item_circlet", "item_blink",
+                "item_circlet", "item_overwhelming_blink",
+                "item_circlet", "item_black_king_bar",
+				"item_magic_wand", "item_skadi",
+                "item_power_treads", "item_sphere",
+			},
         },
     },
     ['pos_2'] = {

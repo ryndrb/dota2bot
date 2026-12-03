@@ -44,20 +44,12 @@ function GetDesireRaw()
 	minute = math.floor(DotaTime() / 60)
 	second = DotaTime() % 60
 
-	if (DotaTime() > 2 * 60 and DotaTime() < 6 * 60 and GetUnitToLocationDistance(bot, GetRuneSpawnLocation(RUNE_POWERUP_2)) < 80) then
+	if (DotaTime() > 2 * 60 and DotaTime() < 6 * 60 and GetUnitToLocationDistance(bot, GetRuneSpawnLocation(RUNE_POWERUP_2)) < 150) then
 		return BOT_MODE_DESIRE_NONE
 	end
 
 	if bot.rune and bot.rune.location and GetUnitToLocationDistance(bot, bot.rune.location) > 1200 and #J.GetEnemiesAroundAncient(2800) > 0 then
 		return BOT_MODE_DESIRE_NONE
-	end
-
-	if DotaTime() > 10 then
-		-- 7.41+ (?); bots can't pick up bounties most of the time...
-		-- if > 12, Buff is in used
-		if GetAncient(GetTeam()):GetHealthRegen() <= 12 then
-			nRuneList = { RUNE_POWERUP_1, RUNE_POWERUP_2 }
-		end
 	end
 
 	bBottle = bot:FindItemSlot('item_bottle') >= 0
@@ -125,6 +117,9 @@ function GetDesireRaw()
 
 	if bot.rune and bot.rune.normal then
 		local nProximityRadius = 1600
+		local nInRangeEnemy = J.GetEnemiesNearLoc(hAncient:GetLocation(), 3000)
+		if not J.IsEarlyGame() and #nInRangeEnemy > 0 then nProximityRadius = nProximityRadius / 2 end
+
 		local rune = bot.rune.normal
 
 		rune.location, rune.distance = X.GetBestRune()
@@ -144,30 +139,36 @@ function GetDesireRaw()
 
 			if rune.location == RUNE_BOUNTY_1 or rune.location == RUNE_BOUNTY_2 then
 				if rune.status == RUNE_STATUS_AVAILABLE then
-					if X.IsEnemyPickRune(rune.location) then return BOT_MODE_DESIRE_NONE end
-
 					if rune.distance < botVisionRangeCurrent * 1.25 and #nEnemyHeroes == 0 then
-						return BOT_MODE_DESIRE_ABSOLUTE * 2
+						return BOT_MODE_DESIRE_ABSOLUTE * 1.1
 					end
 
-					if fTimeToReach <= 8.1 then
+					if rune.distance < nProximityRadius * 1.5 then
 						return BOT_MODE_DESIRE_VERYHIGH
 					end
 				elseif rune.status == RUNE_STATUS_UNKNOWN then
-					if rune.distance < 1600 then
-						return BOT_MODE_DESIRE_VERYHIGH
+					if rune.distance < nProximityRadius then
+						return X.GetScaledDesire(
+									BOT_MODE_DESIRE_MODERATE,
+									BOT_MODE_DESIRE_VERYHIGH,
+									rune.distance,
+									nProximityRadius,
+									botVisionRangeCurrent / 2
+								)
 					end
 				end
 			else
-				if rune.status == RUNE_STATUS_AVAILABLE then
-					if X.IsEnemyPickRune(rune.location) then return BOT_MODE_DESIRE_NONE end
+				if botAssignedLane == LANE_MID and DotaTime() > 10 and DotaTime() < 5.5 * 60 and rune.distance > 700 then
+					if not bBottle then return BOT_MODE_DESIRE_NONE end
+				end
 
+				if rune.status == RUNE_STATUS_AVAILABLE then
 					if rune.distance < botVisionRangeCurrent * 1.5 and #nEnemyHeroes == 0 then
-						return BOT_MODE_DESIRE_ABSOLUTE * 2
+						return BOT_MODE_DESIRE_ABSOLUTE * 1.1
 					end
 
 					if bBottle or (not J.IsEarlyGame() and botPos <= 3) then
-						if fTimeToReach <= 9.1 then
+						if rune.distance < nProximityRadius * 2 then
 							return BOT_MODE_DESIRE_VERYHIGH
 						end
 					else
@@ -178,12 +179,24 @@ function GetDesireRaw()
 				elseif rune.status == RUNE_STATUS_UNKNOWN and DotaTime() > 113 then
 					local distThres = (DotaTime() < 6 * 60) and 1600 or 2800
 					if rune.distance < distThres then
-						return BOT_MODE_DESIRE_VERYHIGH
+						return X.GetScaledDesire(
+									BOT_MODE_DESIRE_MODERATE,
+									BOT_MODE_DESIRE_VERYHIGH,
+									rune.distance,
+									distThres,
+									botVisionRangeCurrent / 2
+								)
 					end
 				elseif rune.status == RUNE_STATUS_MISSING and X.IsTeamMustSaveRune(rune.location) and DotaTime() > 60 and (minute % 2 == 1 and second > 50) then
-					local distThres = 2000
+					local distThres = nProximityRadius + 400
 					if rune.distance < distThres then
-						return BOT_MODE_DESIRE_VERYHIGH
+						return X.GetScaledDesire(
+									BOT_MODE_DESIRE_MODERATE,
+									BOT_MODE_DESIRE_VERYHIGH,
+									rune.distance,
+									distThres,
+									botVisionRangeCurrent / 2
+								)
 					end
 				end
 			end
@@ -212,9 +225,7 @@ function Think()
 		return
 	end
 
-	if J.CanNotUseAction(bot)
-	or bot:GetCurrentActionType() == BOT_ACTION_TYPE_PICK_UP_RUNE
-	then
+	if J.CanNotUseAction(bot) then
 		return
 	end
 
@@ -322,14 +333,15 @@ function Think()
 				end
 			end
 
-			if rune.distance > 50 then
-				bot.rune.location = vRuneLocation
+			bot.rune.location = vRuneLocation
+
+			if GetUnitToLocationDistance(bot, vRuneLocation) > 140 then
 				bot:Action_MoveToLocation(vRuneLocation)
 				return
-			else
-				bot:Action_PickUpRune(rune.location)
-				return
 			end
+
+			bot:Action_PickUpRune(rune.location)
+			return
 		else
 			bot.rune.location = vRuneLocation
 			if DotaTime() >= fNextMovementTime then
@@ -414,6 +426,7 @@ function X.GetBestRune()
 		if  X.IsTheClosestAlly(bot, rune)
         and not X.IsPingedByHumanPlayer(vRuneLocation, math.huge)
 		and not X.IsMissing(rune)
+		and not X.IsEnemyPickRune(rune)
         then
 			if (rune == RUNE_BOUNTY_1 or rune == RUNE_BOUNTY_2)
 			or (J.IsCore(bot) or not J.IsThereCoreNearby(1200))
@@ -502,15 +515,17 @@ end
 function X.IsEnemyPickRune(nRune)
 	local vRuneLocation = GetRuneSpawnLocation(nRune)
 
-	if GetUnitToLocationDistance(bot, vRuneLocation) < 600 then return false end
-
 	for _, enemy in pairs(nEnemyHeroes) do
-        if J.IsValidHero(enemy)
+        if  J.IsValidHero(enemy)
 		and not J.IsSuspiciousIllusion(enemy)
-        and (enemy:IsFacingLocation(vRuneLocation, 30) or GetUnitToLocationDistance(enemy, vRuneLocation) < 600)
-        and (GetUnitToLocationDistance(enemy, vRuneLocation) < GetUnitToLocationDistance(bot, vRuneLocation) + 300)
+		and not enemy:HasModifier('modifier_teleporting')
         then
-            return true
+			local nInRangeAlly = J.GetAlliesNearLoc(vRuneLocation, 800)
+			local nInRangeEnemy = J.GetEnemiesNearLoc(vRuneLocation, 800)
+			local enemyDist = GetUnitToLocationDistance(enemy, vRuneLocation)
+			if enemyDist <= 1000 and enemyDist < GetUnitToLocationDistance(bot, vRuneLocation) and #nInRangeEnemy >= #nInRangeAlly then
+				return true
+			end
         end
 	end
 
@@ -537,7 +552,7 @@ function X.IsTheClosestAlly(hUnit, nRune)
 				end
 			end
 
-			if memberDistance + 350 < targetAllyDistance then
+			if memberDistance < targetAllyDistance then
 				targetAlly = member
 				targetAllyDistance = memberDistance
 			end
@@ -562,8 +577,8 @@ function X.IsThereAllyWithBottle(vLocation, nRadius)
 	return false
 end
 
-function X.GetScaledDesire(nBase, nCurrDist, nMaxDist)
-    return nBase + math.floor(RemapValClamped(nCurrDist, nMaxDist, 800, 0, GetAdjustedValueCausedPatch(1) - nBase) * 40) / 40
+function X.GetScaledDesire(fBase, fMax, nCurrDist, nMaxDist, nMinDist)
+    return fBase + math.floor(RemapValClamped(nCurrDist, nMaxDist, nMinDist, 0, fMax - fBase) * 40) / 40
 end
 
 local vLocation = nil

@@ -3,6 +3,8 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
 
 local pingTimeDelta = 5
 
+local vTeamFountain = J.GetTeamFountain()
+
 function Push.GetPushDesire(bot, lane)
     local desire = Push.GetPushDesireRaw(bot, lane)
     local activeMode = bot:GetActiveMode()
@@ -30,7 +32,7 @@ function Push.GetPushDesire(bot, lane)
 end
 
 function Push.GetPushDesireRaw(bot, lane)
-    local nMaxDesire = BOT_MODE_DESIRE_VERYHIGH
+    local nMaxDesire = BOT_MODE_DESIRE_HIGH
     local botActiveMode = bot:GetActiveMode()
     local bMyLane = bot:GetAssignedLane() == lane
 
@@ -135,7 +137,7 @@ function Push.GetPushDesireRaw(bot, lane)
     and GetUnitToLocationDistance(bot, vLaneFrontLocation_Enemy) < 4200
     and not J.IsEnemyHeroAroundLocation(vLaneFrontLocation_Enemy, 1600, 5.0)
     then
-        local nLocationAoE = bot:FindAoELocation(false, false, furthestBuildingEnemy:GetLocation(), 0, 1200, 0, 0)
+        local nLocationAoE = bot:FindAoELocation(false, false, vLaneFrontLocation_Enemy, 0, 1200, 0, 0)
         if nLocationAoE.count >= 3
         or bot:GetEstimatedDamageToTarget(true, bot, 5.0, DAMAGE_TYPE_PHYSICAL) >= 450.0
         then
@@ -330,7 +332,7 @@ function Push.WhichLaneToPush(bot, lane)
 end
 
 local fNextMovementTime = 0
-function Push.PushThink(bot, lane)
+function Push.PushThink(bot, nLane)
     if J.CanNotUseAction(bot) then return end
 
     local botAttackRange = bot:GetAttackRange()
@@ -339,15 +341,15 @@ function Push.PushThink(bot, lane)
     local hEnemyAncient = GetAncient(GetOpposingTeam())
     local bHasPierceTheVeil = bot:HasModifier('modifier_muerta_pierce_the_veil_buff')
 
-    local vLaneFrontLocation = GetLaneFrontLocation(GetTeam(), lane, 0)
+    local vLaneFrontLocation = GetLaneFrontLocation(GetTeam(), nLane, 0)
 
-    local nAllyHeroes = J.GetAlliesNearLoc(vLaneFrontLocation, 1600)
-    local nEnemyHeroes = J.GetEnemiesNearLoc(vLaneFrontLocation, 1600)
+    local nInRangeAlly = J.GetAlliesNearLoc(vLaneFrontLocation, 1600)
+    local nInRangeEnemy = J.GetEnemiesNearLoc(vLaneFrontLocation, 1600)
 
-    if #nAllyHeroes < #nEnemyHeroes then
+    if #nInRangeAlly < #nInRangeEnemy then
         local nFurthestEnemyAttackRange = 0
 		local vTargetLocation = vLaneFrontLocation
-		for _, enemyHero in pairs(nEnemyHeroes) do
+		for _, enemyHero in pairs(nInRangeEnemy) do
 			if J.IsValidHero(enemyHero) and not enemyHero:HasModifier('modifier_teleporting') then
                 local sEnemyHeroName = enemyHero:GetUnitName()
 				local enemyHeroAttackRange = enemyHero:GetAttackRange()
@@ -366,8 +368,8 @@ function Push.PushThink(bot, lane)
 					nFurthestEnemyAttackRange = enemyHeroAttackRange
 				end
 
-				local enemyHeroDistance = GetUnitToLocationDistance(enemyHero, J.GetTeamFountain())
-				if enemyHeroDistance < J.GetDistance(vLaneFrontLocation, J.GetTeamFountain()) then
+				local enemyHeroDistance = GetUnitToLocationDistance(enemyHero, vTeamFountain)
+				if enemyHeroDistance < J.GetDistance(vLaneFrontLocation, vTeamFountain) then
 					vTargetLocation = enemyHero:GetLocation()
 				end
 			end
@@ -390,27 +392,28 @@ function Push.PushThink(bot, lane)
 		end
     end
 
-    local targetLoc = GetLaneFrontLocation(GetTeam(), lane, 0)
+    local vTargetLocation = GetLaneFrontLocation(GetTeam(), nLane, 0)
 
     local nUnitList = GetUnitList(UNIT_LIST_ENEMY_BUILDINGS)
     local bBuildingGlyphedBackdoor = Push.IsBuildingGlyphedBackdoor(nUnitList)
 
     if bBuildingGlyphedBackdoor then
-        local building = J.GetFurthestBuildingAlongLane(GetOpposingTeam(), lane)
+        local building = J.GetFurthestBuildingAlongLane(GetOpposingTeam(), nLane)
         if building and building:IsTower() then
-            local amountAlongLane = GetAmountAlongLane(lane, building:GetLocation())
-            local locationAlongLane = GetLocationAlongLane(lane, math.max(0, amountAlongLane.amount - 0.07))
+            local amountAlongLane = GetAmountAlongLane(nLane, building:GetLocation())
+            local locationAlongLane = GetLocationAlongLane(nLane, math.max(0, amountAlongLane.amount - 0.07))
             local locationTowards = J.VectorTowards(building:GetLocation(), locationAlongLane, 1200)
             if building == GetTower(TEAM_DIRE, TOWER_TOP_2) then
                 locationTowards = Vector(locationTowards.x, locationTowards.y + 350, locationTowards.z)
             end
-            targetLoc = Push.GetAdjustedHoldPosition(bot, building, locationTowards)
+            -- vTargetLocation = Push.GetAdjustedHoldPosition(bot, building, locationTowards)
+            vTargetLocation = locationTowards
         end
     end
 
     if Push.DropTowerAggro(bot) then return end
 
-    nAllyHeroes = J.GetAlliesNearLoc(hEnemyAncient:GetLocation(), 1600)
+    nInRangeAlly = J.GetAlliesNearLoc(hEnemyAncient:GetLocation(), 1600)
     if  GetUnitToUnitDistance(bot, hEnemyAncient) < 1600
     and J.CanBeAttacked(hEnemyAncient)
     and not hEnemyAncient:HasModifier('modifier_backdoor_protection_active')
@@ -418,55 +421,64 @@ function Push.PushThink(bot, lane)
     and (  #Push.GetAllyHeroesAttackingUnit(hEnemyAncient) >= 3
         or #Push.GetAllyCreepsAttackingUnit(hEnemyAncient) >= 4
         or hEnemyAncient:GetHealthRegen() < 20
-        or #nAllyHeroes >= 4)
+        or #nInRangeAlly >= 4)
     then
         bot:Action_AttackUnit(hEnemyAncient, true)
         return
     end
 
-    local nRange = math.min(700 + botAttackRange, 1600)
+    local nRange = Min(900 + botAttackRange, 1600)
     if bBuildingGlyphedBackdoor then nRange = Min(botAttackRange, 1600) end
 
-    local nInRangeAlly = J.GetAlliesNearLoc(hEnemyAncient:GetLocation(), 3200)
-    local nCreeps = bot:GetNearbyLaneCreeps(nRange, true)
-    if ((bot:GetAttackDamage() / bot:GetSecondsPerAttack()) * 5.0 >= 2800)
-    then
-        nCreeps = bot:GetNearbyCreeps(nRange, true)
-    end
-    nCreeps = Push.GetSpecialUnitsNearby(bot, nCreeps, nRange)
-
-    local vTeamFountain = J.GetTeamFountain()
+    local botAttackDamage = bot:GetAttackDamage() - bot:GetBaseDamageVariance()
     local bTowerNearby = false
-    if J.IsValidBuilding(nEnemyTowers[1]) then
-        bTowerNearby = true
-    end
 
-    for _, creep in pairs(nCreeps) do
-        if J.IsValid(creep)
+    if J.IsValidBuilding(nEnemyTowers[1]) then bTowerNearby = true end
+
+    local hCreepTarget = nil
+    local hCreepTargetScore = 9999
+    local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps(nRange, true)
+    for _, creep in pairs(nEnemyLaneCreeps) do
+        if  J.IsValid(creep)
         and J.CanBeAttacked(creep)
-        and (not bTowerNearby
-            or (bTowerNearby and GetUnitToLocationDistance(creep, vTeamFountain) < GetUnitToLocationDistance(nEnemyTowers[1], vTeamFountain)))
         and not J.IsTormentor(creep)
         and not J.IsRoshan(creep)
+        and not creep:HasModifier('modifier_fountain_glyph')
         then
-            bot:Action_AttackUnit(creep, false)
-            return
+            local nCreepHealth = creep:GetHealth()
+            if J.IsInRange(bot, creep, botAttackRange) and botAttackDamage > nCreepHealth then
+                hCreepTarget = creep
+                break
+            end
+
+            if (not bTowerNearby)
+            or (GetUnitToLocationDistance(creep, vTeamFountain) < GetUnitToLocationDistance(nEnemyTowers[1], vTeamFountain))
+            then
+                if nCreepHealth < hCreepTargetScore then
+                    hCreepTarget, hCreepTargetScore = creep, nCreepHealth
+                end
+            end
         end
     end
 
-    if GetUnitToUnitDistance(bot, hEnemyAncient) <= 4000
-    and (  not (GetTower(GetOpposingTeam(), TOWER_TOP_2) ~= nil and GetTower(GetOpposingTeam(), TOWER_TOP_2):IsAlive())
-        or not (GetTower(GetOpposingTeam(), TOWER_MID_2) ~= nil and GetTower(GetOpposingTeam(), TOWER_MID_2):IsAlive())
-        or not (GetTower(GetOpposingTeam(), TOWER_BOT_2) ~= nil and GetTower(GetOpposingTeam(), TOWER_BOT_2):IsAlive())
-        )
-    and not bHasPierceTheVeil
-    then
-        local hBuildingTarget = TryClearingOtherLaneHighGround(bot, targetLoc)
-        if hBuildingTarget then
-            bot:Action_AttackUnit(hBuildingTarget, true)
-            return
-        end
+    if J.IsValid(hCreepTarget) then
+        bot:Action_AttackUnit(hCreepTarget, true)
+        return
     end
+
+    -- if GetUnitToUnitDistance(bot, hEnemyAncient) <= 4000
+    -- and (  not (GetTower(GetOpposingTeam(), TOWER_TOP_2) ~= nil and GetTower(GetOpposingTeam(), TOWER_TOP_2):IsAlive())
+    --     or not (GetTower(GetOpposingTeam(), TOWER_MID_2) ~= nil and GetTower(GetOpposingTeam(), TOWER_MID_2):IsAlive())
+    --     or not (GetTower(GetOpposingTeam(), TOWER_BOT_2) ~= nil and GetTower(GetOpposingTeam(), TOWER_BOT_2):IsAlive())
+    --     )
+    -- and not bHasPierceTheVeil
+    -- then
+    --     local hBuildingTarget = TryClearingOtherLaneHighGround(bot, targetLoc)
+    --     if hBuildingTarget then
+    --         bot:Action_AttackUnit(hBuildingTarget, true)
+    --         return
+    --     end
+    -- end
 
     local nBarracks = bot:GetNearbyBarracks(nRange, true)
     if J.IsValidBuilding(nBarracks[1]) and J.CanBeAttacked(nBarracks[1]) and not bHasPierceTheVeil then
@@ -489,7 +501,7 @@ function Push.PushThink(bot, lane)
         local hTowerTargetDistance = math.huge
         for _, tower in pairs(nEnemyTowers) do
             if J.IsValidBuilding(tower) and J.CanBeAttacked(tower) and not tower:HasModifier('modifier_backdoor_protection_active') then
-                local towerDistance = GetUnitToLocationDistance(tower, targetLoc)
+                local towerDistance = GetUnitToLocationDistance(tower, vTargetLocation)
                 if towerDistance < hTowerTargetDistance then
                     hTowerTarget = tower
                     hTowerTargetDistance = towerDistance
@@ -509,7 +521,7 @@ function Push.PushThink(bot, lane)
         local hTowerFillerTargetDistance = math.huge
         for _, filler in pairs(nEnemyFillers) do
             if J.CanBeAttacked(filler) and not filler:HasModifier('modifier_backdoor_protection_active') then
-                local fillerTowerDistance = GetUnitToLocationDistance(filler, targetLoc)
+                local fillerTowerDistance = GetUnitToLocationDistance(filler, vTargetLocation)
                 if fillerTowerDistance < hTowerFillerTargetDistance then
                     hTowerFillerTarget = filler
                     hTowerFillerTargetDistance = fillerTowerDistance
@@ -523,12 +535,12 @@ function Push.PushThink(bot, lane)
         end
     end
 
-    if GetUnitToLocationDistance(bot, targetLoc) > 500 then
-        bot:Action_MoveToLocation(targetLoc)
+    if GetUnitToLocationDistance(bot, vTargetLocation) > 500 then
+        bot:Action_MoveToLocation(vTargetLocation)
         return
     else
         if DotaTime() >= fNextMovementTime then
-            bot:Action_MoveToLocation(J.GetRandomLocationWithinDist(targetLoc, 0, 400))
+            bot:Action_MoveToLocation(J.GetRandomLocationWithinDist(vTargetLocation, 0, 400))
             fNextMovementTime = DotaTime() + RandomFloat(0.05, 0.3)
             return
         end

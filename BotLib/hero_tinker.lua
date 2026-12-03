@@ -951,7 +951,6 @@ function X.ConsiderWarpFlare()
         then
             if enemyHero:HasModifier('modifier_faceless_void_chronosphere_freeze')
             or enemyHero:HasModifier('modifier_legion_commander_duel')
-            or enemyHero:IsChanneling()
             then
                 return BOT_ACTION_DESIRE_HIGH, enemyHero
             end

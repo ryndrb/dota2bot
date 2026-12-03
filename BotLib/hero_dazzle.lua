@@ -188,12 +188,14 @@ local PoisonTouch = bot:GetAbilityByName('dazzle_poison_touch')
 local ShallowGrave = bot:GetAbilityByName('dazzle_shallow_grave')
 local ShadowWave = bot:GetAbilityByName('dazzle_shadow_wave')
 local BadJuju = bot:GetAbilityByName('dazzle_bad_juju')
+local ThroughTheRealm = bot:GetAbilityByName('dazzle_through_the_realm')
 local NothlProjection = bot:GetAbilityByName('dazzle_nothl_projection')
 local NothlProjectionEnd = bot:GetAbilityByName('dazzle_nothl_projection_end')
 
 local PoisonTouchDesire, PoisonTouchTarget
 local ShallowGraveDesire, ShallowGraveTarget
 local ShadowWaveDesire, ShadowWaveTarget
+local ThroughTheRealmDesire
 local NothlProjectionDesire, NothlProjectionLocation
 local NothlProjectionEndDesire
 
@@ -210,6 +212,7 @@ function X.SkillsComplement()
 	ShallowGrave = bot:GetAbilityByName('dazzle_shallow_grave')
 	ShadowWave = bot:GetAbilityByName('dazzle_shadow_wave')
 	BadJuju = bot:GetAbilityByName('dazzle_bad_juju')
+	ThroughTheRealm = bot:GetAbilityByName('dazzle_through_the_realm')
 	NothlProjection = bot:GetAbilityByName('dazzle_nothl_projection')
 	NothlProjectionEnd = bot:GetAbilityByName('dazzle_nothl_projection_end')
 
@@ -218,6 +221,12 @@ function X.SkillsComplement()
     botTarget = J.GetProperTarget(bot)
     nAllyHeroes = bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE)
     nEnemyHeroes = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
+
+	ThroughTheRealmDesire = X.ConsiderThroughTheRealm()
+	if ThroughTheRealmDesire > 0 then
+		bot:Action_UseAbility(ThroughTheRealm)
+		return
+	end
 
 	NothlProjectionDesire, NothlProjectionLocation = X.ConsiderNothlProjection()
 	if NothlProjectionDesire > 0 then
@@ -727,6 +736,34 @@ function X.ConsiderR()
             end
         end
     end
+
+	return BOT_ACTION_DESIRE_NONE
+end
+
+function X.ConsiderThroughTheRealm()
+	if not J.CanCastAbility(ThroughTheRealm) then
+		return BOT_ACTION_DESIRE_NONE	
+	end
+
+	local nLeashDistance = ThroughTheRealm:GetSpecialValueInt('leash_start')
+
+	local hOriginal = nil
+	local nUnitList = GetUnitList(UNIT_LIST_ALLIES)
+
+	for _, unit in pairs(nUnitList) do
+		if J.IsValidHero(unit) and string.find(unit:GetUnitName(), 'dazzle') and unit:HasModifier('modifier_dazzle_nothl_projection_physical_body_debuff') then
+			hOriginal = unit
+			break
+		end
+	end
+
+	if hOriginal ~= nil then
+		if J.IsGoingOnSomeone(bot) then
+			if GetUnitToUnitDistance(bot, hOriginal) > nLeashDistance * 0.8 then
+				return BOT_ACTION_DESIRE_HIGH
+			end
+		end
+	end
 
 	return BOT_ACTION_DESIRE_NONE
 end

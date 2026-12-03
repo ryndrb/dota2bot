@@ -273,7 +273,7 @@ local nSTRRatio = 1
 local AGI_BASE = 33
 local STR_BASE = 23
 local AGI_GROWTH_RATE = 4.2
-local STR_GROWTH_RATE = 2.6
+local STR_GROWTH_RATE = 2.8
 
 -- do similar thing as Rubick's
 local function HandleSpell(spell)

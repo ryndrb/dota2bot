@@ -94,6 +94,8 @@ function X.GetAbilityList( bot )
 		local hAbility = bot:GetAbilityInSlot( slot )
 		if hAbility ~= nil then
 			table.insert( sAbilityList, bot:GetAbilityInSlot( slot ):GetName() )
+		else
+			table.insert( sAbilityList, 'nil' )
 		end
 	end
 

@@ -173,7 +173,7 @@ end
 
 local Swashbuckle       = bot:GetAbilityByName('pangolier_swashbuckle')
 local ShieldCrash       = bot:GetAbilityByName('pangolier_shield_crash')
--- local LuckyShot         = bot:GetAbilityByName('pangolier_luckyshot')
+-- local LuckyShot         = bot:GetAbilityByName('pangolier_lucky_shot')
 local RollUp            = bot:GetAbilityByName('pangolier_rollup')
 local EndRollUp         = bot:GetAbilityByName('pangolier_rollup_stop')
 local RollingThunder    = bot:GetAbilityByName('pangolier_gyroshell')

@@ -59,7 +59,7 @@ local HeroBuild = {
                 "item_ultimate_scepter",
                 "item_recipe_ultimate_scepter_2",
                 
-                "item_vladmir",--ld
+                "item_ristuls_devotion",--ld
                 "item_butterfly",--ld
                 "item_nullifier",--ld
                 "item_moon_shard",
@@ -178,7 +178,7 @@ local HeroBuild = {
                 "item_ultimate_scepter",
                 "item_recipe_ultimate_scepter_2",
                 
-                "item_vladmir",--ld
+                "item_ristuls_devotion",--ld
                 "item_butterfly",--ld
                 "item_nullifier",--ld
                 "item_moon_shard",

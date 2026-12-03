@@ -47,12 +47,11 @@ local HeroBuild = {
 				"item_ultimate_scepter_2",
 				"item_hurricane_pike",--
 				"item_moon_shard",
-				"item_travel_boots_2",--
+				"item_berserkers_sabatons",--
 			},
             ['sell_list'] = {
 				"item_gauntlets", "item_ultimate_scepter",
 				"item_gauntlets", "item_satanic",
-				"item_armlet", "item_hurricane_pike",
 			},
         },
     },
@@ -93,12 +92,11 @@ local HeroBuild = {
 				"item_ultimate_scepter_2",
 				"item_hurricane_pike",--
 				"item_moon_shard",
-				"item_travel_boots_2",--
+				"item_berserkers_sabatons",--
 			},
             ['sell_list'] = {
 				"item_gauntlets", "item_ultimate_scepter",
 				"item_gauntlets", "item_satanic",
-				"item_armlet", "item_hurricane_pike",
 			},
         },
         [2] = {
@@ -131,12 +129,11 @@ local HeroBuild = {
 				"item_ultimate_scepter_2",
 				"item_heart",--
 				"item_moon_shard",
-				"item_travel_boots_2",--
+				"item_berserkers_sabatons",--
 			},
             ['sell_list'] = {
 				"item_gauntlets", "item_ultimate_scepter",
 				"item_gauntlets", "item_satanic",
-				"item_armlet", "item_heart",
 			},
         },
     },
@@ -171,13 +168,12 @@ local HeroBuild = {
 				"item_aghanims_shard",
 				"item_satanic",--
 				"item_moon_shard",
-				"item_travel_boots_2",--
+				"item_berserkers_sabatons",--
 			},
             ['sell_list'] = {
 				"item_bracer", "item_black_king_bar",
 				"item_bracer", "item_sange_and_yasha",
 				"item_blade_mail", "item_assault",
-				"item_armlet", "item_travel_boots_2",
 			},
         },
     },

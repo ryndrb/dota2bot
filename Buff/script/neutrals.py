@@ -10,7 +10,7 @@ import time
 
 # more general as can't go by bracket
 def GetHeroItems(hero_url_name):
-    url = f"https://www.dotabuff.com/heroes/{hero_url_name}/items?date=patch_7.41"
+    url = f"https://www.dotabuff.com/heroes/{hero_url_name}/items?date=patch_7.42"
 
     options = Options()
     options.add_argument("--headless=new")

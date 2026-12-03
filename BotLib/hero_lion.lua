@@ -78,9 +78,9 @@ local HeroBuild = {
 				"item_blink",
 				"item_ancient_janggo",
 				"item_aghanims_shard",
-				"item_aether_lens",
 				"item_ghost",
 				"item_boots_of_bearing",--
+				"item_lotus_orb",--
 				"item_ultimate_scepter",
 				"item_wind_waker",--
 				"item_ultimate_scepter_2",
@@ -89,8 +89,7 @@ local HeroBuild = {
 				"item_moon_shard",
 			},
             ['sell_list'] = {
-				"item_magic_wand", "item_ghost",
-				"item_magic_wand", "item_crellas_crozier",
+				"item_magic_wand", "item_ultimate_scepter",
 			},
         },
     },
@@ -120,9 +119,9 @@ local HeroBuild = {
 				"item_blink",
 				"item_mekansm",
 				"item_aghanims_shard",
-				"item_aether_lens",
 				"item_ghost",
 				"item_guardian_greaves",--
+				"item_lotus_orb",--
 				"item_ultimate_scepter",
 				"item_wind_waker",--
 				"item_ultimate_scepter_2",
@@ -131,8 +130,7 @@ local HeroBuild = {
 				"item_moon_shard",
 			},
             ['sell_list'] = {
-				"item_magic_wand", "item_ghost",
-				"item_magic_wand", "item_crellas_crozier",
+				"item_magic_wand", "item_ultimate_scepter",
 			},
         },
     },

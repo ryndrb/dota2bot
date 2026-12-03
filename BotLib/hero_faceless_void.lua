@@ -39,7 +39,6 @@ local HeroBuild = {
 				"item_magic_wand",
 				"item_power_treads",
 				"item_wraith_band",
-				"item_lifesteal",
 				"item_mjollnir",--
 				"item_black_king_bar",--
 				"item_aghanims_shard",
@@ -51,9 +50,9 @@ local HeroBuild = {
 				"item_ultimate_scepter_2",
 			},
             ['sell_list'] = {
-				"item_quelling_blade", "item_black_king_bar",
-				"item_magic_wand", "item_butterfly",
+				"item_quelling_blade", "item_butterfly",
 				"item_wraith_band", "item_refresher",
+				"item_magic_wand", "item_satanic",
 				"item_power_treads", "item_monkey_king_bar",
 			},
         },

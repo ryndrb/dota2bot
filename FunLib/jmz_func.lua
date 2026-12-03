@@ -137,6 +137,13 @@ function J.HasQueuedAction( bot )
 end
 
 function J.CanNotUseAction( bot )
+	local botTarget = bot:GetAttackTarget()
+	if J.IsValid(botTarget) then
+		local botAttackRange = bot:GetAttackRange()
+		if bot:HasModifier('modifier_templar_assassin_meld') and J.IsInRange(bot, botTarget, botAttackRange) then
+			return true
+		end
+	end
 
 	return not bot:IsAlive()
 			or J.HasQueuedAction( bot )
@@ -1065,6 +1072,8 @@ end
 function J.IsTaunted( npcTarget )
 
 	return npcTarget:HasModifier( "modifier_axe_berserkers_call" )
+		or npcTarget:HasModifier( "modifier_huskar_life_break_taunt" )
+		or npcTarget:HasModifier( "modifier_ringmaster_wheel_mesmerize_facing" )
 		or npcTarget:HasModifier( "modifier_legion_commander_duel" )
 		or npcTarget:HasModifier( "modifier_winter_wyvern_winters_curse" )
 		or npcTarget:HasModifier( "modifier_winter_wyvern_winters_curse_aura" )
@@ -1088,7 +1097,7 @@ end
 
 function J.IsInTeamFight( bot, nRadius )
 
-	if nRadius == nil or nRadius > 1600 then nRadius = 1600 end
+	if nRadius == nil then nRadius = 1600 end
 
 	local countNearbyAllyEngaging = 0
 	for i = 1, 5 do
@@ -1102,8 +1111,21 @@ function J.IsInTeamFight( bot, nRadius )
 	end
 
 	local nInRangeEnemy = J.GetEnemiesNearLoc(bot:GetLocation(), nRadius)
+	local teamAdvantage = countNearbyAllyEngaging - #nInRangeEnemy
+	local diff = math.abs(countNearbyAllyEngaging - #nInRangeEnemy)
+	local max = Max(countNearbyAllyEngaging, #nInRangeEnemy)
 
-	return countNearbyAllyEngaging >= 2 and #nInRangeEnemy >= 2 -- and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+	-- mull
+	if countNearbyAllyEngaging >= 2 and #nInRangeEnemy >= 2 then
+		if (diff <= 1)
+		or (diff <= 2 and max == 5)
+		or (teamAdvantage <= -2)
+		then
+			return true
+		end
+	end
+
+	return false
 end
 
 
@@ -3593,141 +3615,118 @@ end
 
 --------------------------
 --- Power Check
-local function IsEnemyTerrorbladeNear(unit, nRadius)
-	for _, enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do
-		if J.IsValidHero(enemy)
-		and J.IsInRange(unit, enemy, nRadius)
-		and enemy:GetUnitName() == 'npc_dota_hero_terrorblade'
-		and not J.IsSuspiciousIllusion(enemy)
-		then
-			return true
-		end
-	end
-
-	return false
+local function GetReachTime(hUnit, vLocation)
+    local fSpeed = Max(hUnit:GetCurrentMovementSpeed(), 100)
+    local fDistance = Max(0, GetUnitToLocationDistance(hUnit, vLocation) - hUnit:GetAttackRange())
+    local fTime = fDistance / fSpeed
+    if J.IsDisabled(hUnit) then fTime = fTime + 1.5 end
+    return fTime
 end
 
-local function GetUnitAttackDamage(unit, fInterval, bIllusion)
-	if J.IsValid(unit) then
-		local nAttackDamage = unit:GetAttackDamage()
-		local sUnitName = unit:GetUnitName()
+local fWeAreStrongerTime = -math.huge
+local fEvalWindow = 5.0
 
-		if bIllusion and J.IsSuspiciousIllusion(unit) then
-			if string.find(sUnitName, 'phantom_lancer') then
-				nAttackDamage = nAttackDamage * 0.19
-			elseif string.find(sUnitName, 'naga_siren') then
-				nAttackDamage = nAttackDamage * 0.4
-			elseif string.find(sUnitName, 'chaos_knight') then
-				-- full
-			elseif string.find(sUnitName, 'terrorblade') then
-				if IsEnemyTerrorbladeNear(unit, 1200) then
-					nAttackDamage = nAttackDamage * 0.6 * (1.25)
-				else
-					nAttackDamage = nAttackDamage * 0.6 * (0.60)
-				end
-			elseif unit:HasModifier('modifier_darkseer_wallofreplica_illusion') then
-				nAttackDamage = nAttackDamage * 0.9
-			elseif unit:HasModifier('modifier_grimstroke_scepter_buff') then
-				nAttackDamage = nAttackDamage * 1.5
-			else
-				nAttackDamage = nAttackDamage * 0.33
-			end
-
-			return (nAttackDamage / unit:GetSecondsPerAttack()) * fInterval
-		else
-			if not bIllusion then
-				return (nAttackDamage / unit:GetSecondsPerAttack()) * fInterval
-			end
-		end
-	end
-
-
-	return nil
-end
-
+local fPowerAlly     = 1
+local fPowerAllyRaw  = 1
+local fPowerEnemyRaw = 1
 function J.WeAreStronger(bot, nRadius)
-	local tAllyHeroes = {}
-	local tEnemyHeroes = {}
-	local ourPower = 0
-	local ourPowerRaw = 0
-	local enemyPower = 0
 
-	for _, unit in pairs(GetUnitList(UNIT_LIST_ALL)) do
-		if J.IsValidHero(unit)
-		and GetUnitToUnitDistance(bot, unit) <= nRadius
-		and J.GetHP(unit) > 0.1
-		and not unit:HasModifier('modifier_necrolyte_reapers_scythe')
-		and not unit:HasModifier('modifier_dazzle_nothl_projection_physical_body_debuff')
-		and not unit:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
-		and not unit:HasModifier('modifier_teleporting')
-		and unit:GetTeam() ~= TEAM_NEUTRAL
-		and unit:GetTeam() ~= TEAM_NONE
-		then
-			local sUnitName = unit:GetUnitName()
-			local attackDamage = (unit:GetAttackDamage() / unit:GetSecondsPerAttack()) * 5
+	if DotaTime() > fWeAreStrongerTime + 0.4 then
+		local tAllyHeroes = {}
+		local tEnemyHeroes = {}
+		local nUnitList = GetUnitList(UNIT_LIST_ALL)
 
-			if GetTeam() == unit:GetTeam() then
-				if not unit:HasModifier('modifier_arc_warden_tempest_double')
-				and J.IsSuspiciousIllusion(unit)
-				then
-					local nDamage = GetUnitAttackDamage(unit, 5.0, true)
-					if nDamage then
-						ourPower 	= ourPower    + (math.log(1 + Min(unit:GetOffensivePower(), 10000)))    * (math.sqrt(Max(0, nDamage)))
-						ourPowerRaw = ourPowerRaw + (math.log(1 + Min(unit:GetRawOffensivePower(), 10000))) * (math.sqrt(Max(0, nDamage)))
+		local _fPowerAlly     = 1
+		local _fPowerAllyRaw  = 1
+		local _fPowerEnemyRaw = 1
+		for _, unit in pairs(nUnitList) do
+			if  J.IsValidHero(unit)
+			and GetUnitToUnitDistance(bot, unit) <= nRadius
+			and J.GetHP(unit) > 0.1
+			and not unit:HasModifier('modifier_necrolyte_reapers_scythe')
+			and not unit:HasModifier('modifier_dazzle_nothl_projection_physical_body_debuff')
+			and not unit:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
+			and not unit:HasModifier('modifier_teleporting')
+			and unit:GetTeam() ~= TEAM_NEUTRAL
+			and unit:GetTeam() ~= TEAM_NONE
+			then
+				local sUnitName = unit:GetUnitName()
+				local fReachFrac = Clamp((fEvalWindow - GetReachTime(unit, bot:GetLocation())) / fEvalWindow, 0, 1)
+				local fUnitAttackDamage = (unit:GetAttackDamage() / unit:GetSecondsPerAttack()) * fEvalWindow
+				local fUnitAttackDamageLog = math.log(1 + Max(0, fUnitAttackDamage))
+
+				if GetTeam() == unit:GetTeam() then
+					if  not unit:HasModifier('modifier_arc_warden_tempest_double')
+					and J.IsSuspiciousIllusion(unit)
+					then
+						_fPowerAlly    = _fPowerAlly    + fUnitAttackDamageLog * fReachFrac
+						_fPowerAllyRaw = _fPowerAllyRaw + fUnitAttackDamageLog * fReachFrac
+					else
+						if  not J.IsMeepoClone(unit)
+						and not unit:HasModifier('modifier_item_helm_of_the_undying_active')
+						then
+							table.insert(tAllyHeroes, unit)
+						end
+
+						_fPowerAlly    = _fPowerAlly    + (math.log(1 + Min(unit:GetOffensivePower(), 10000))    + fUnitAttackDamageLog) * fReachFrac
+						_fPowerAllyRaw = _fPowerAllyRaw + (math.log(1 + Min(unit:GetRawOffensivePower(), 10000)) + fUnitAttackDamageLog) * fReachFrac
 					end
 				else
-					if not J.IsMeepoClone(unit)
-					and not string.find(sUnitName, 'lone_druid_bear')
-					and not unit:HasModifier('modifier_item_helm_of_the_undying_active')
+					if  not unit:HasModifier('modifier_arc_warden_tempest_double')
+					and J.IsSuspiciousIllusion(unit)
 					then
-						table.insert(tAllyHeroes, unit)
+						_fPowerEnemyRaw = _fPowerEnemyRaw + fUnitAttackDamageLog * fReachFrac
+					else
+						if  not J.IsMeepoClone(unit)
+						and not unit:HasModifier('modifier_item_helm_of_the_undying_active')
+						then
+							table.insert(tEnemyHeroes, unit)
+						end
+
+						_fPowerEnemyRaw = _fPowerEnemyRaw + (math.log(1 + Min(unit:GetRawOffensivePower(), 10000)) + fUnitAttackDamageLog) * fReachFrac
+
+						if unit:GetAttackTarget() == bot then
+							if unit:IsCreep() then
+								_fPowerEnemyRaw = _fPowerEnemyRaw + fUnitAttackDamageLog * fReachFrac
+							elseif unit:IsTower() then
+								if not J.CanBeAttacked(unit) then
+									_fPowerEnemyRaw = _fPowerEnemyRaw + fUnitAttackDamageLog * 2.0
+								else
+									_fPowerEnemyRaw = _fPowerEnemyRaw + fUnitAttackDamageLog
+								end
+							else
+								if unit:GetBaseMovementSpeed() > 0 then
+									_fPowerEnemyRaw = _fPowerEnemyRaw + fUnitAttackDamageLog * fReachFrac * 0.3
+								else
+									_fPowerEnemyRaw = _fPowerEnemyRaw + fUnitAttackDamageLog * 0.3
+								end
+							end
+						end
 					end
-					ourPower 	= ourPower    + (math.log(1 + Min(unit:GetOffensivePower(), 10000)))    * (math.sqrt(Max(0, attackDamage)))
-					ourPowerRaw = ourPowerRaw + (math.log(1 + Min(unit:GetRawOffensivePower(), 10000))) * (math.sqrt(Max(0, attackDamage)))
-				end
-			else
-				if not unit:HasModifier('modifier_arc_warden_tempest_double')
-				and J.IsSuspiciousIllusion(unit)
-				then
-					local nDamage = GetUnitAttackDamage(unit, 5.0, true)
-					if nDamage then
-						enemyPower = enemyPower + (math.log(1 + unit:GetRawOffensivePower())) * (math.sqrt(Max(0, nDamage)))
-					end
-				else
-					if not J.IsMeepoClone(unit)
-					and not string.find(sUnitName, 'lone_druid_bear')
-					and not unit:HasModifier('modifier_item_helm_of_the_undying_active')
-					then
-						table.insert(tEnemyHeroes, unit)
-					end
-					enemyPower = enemyPower + (math.log(1 + Min(unit:GetRawOffensivePower(), 10000))) * (math.sqrt(Max(0, attackDamage)))
 				end
 			end
 		end
-	end
 
-	local nAllyTowers = bot:GetNearbyTowers(600, false)
-	if J.IsValidBuilding(nAllyTowers[1]) then
-		if nAllyTowers[1]:HasModifier('modifier_fountain_glyph') then
-			local power = #nAllyTowers * (math.sqrt(Max(0, (nAllyTowers[1]:GetAttackDamage() / nAllyTowers[1]:GetSecondsPerAttack()) * 5.0 * 2)))
-			ourPower = ourPower + power
-			ourPowerRaw = ourPowerRaw + power
-		else
-			local power = #nAllyTowers * (math.sqrt(Max(0, (nAllyTowers[1]:GetAttackDamage() / nAllyTowers[1]:GetSecondsPerAttack()) * 5.0)))
-			ourPower = ourPower + power
-			ourPowerRaw = ourPowerRaw + power
+		if not J.IsEarlyGame() and J.IsInTeamFight(bot, 1600) and #tAllyHeroes >= #tEnemyHeroes then
+			local vTeamFightLocation = J.GetTeamFightLocation(bot)
+			if vTeamFightLocation ~= nil and (J.IsHumanInLoc(vTeamFightLocation, 1200) or #tAllyHeroes > #tEnemyHeroes) then
+				_fPowerAlly    = _fPowerAlly * 1.20
+				_fPowerAllyRaw = _fPowerAllyRaw * 1.20
+			end
 		end
+
+		fPowerAlly 	   = _fPowerAlly
+		fPowerAllyRaw  = _fPowerAllyRaw
+		fPowerEnemyRaw = _fPowerEnemyRaw
+
+		fWeAreStrongerTime = DotaTime()
 	end
 
-	if not J.IsEarlyGame() and J.IsInTeamFight(bot, 1600) and #tAllyHeroes >= #tEnemyHeroes then
-		local vTeamFightLocation = J.GetTeamFightLocation(bot)
-		if vTeamFightLocation ~= nil and (J.IsHumanInLoc(vTeamFightLocation, 1200) or #tAllyHeroes > #tEnemyHeroes) then
-			ourPower = ourPower * 1.20
-			ourPowerRaw = ourPowerRaw * 1.20
-		end
-	end
+	fPowerAlly 	   = Max(1, fPowerAlly)
+	fPowerAllyRaw  = Max(1, fPowerAllyRaw)
+	fPowerEnemyRaw = Max(1, fPowerEnemyRaw)
 
-	return ourPowerRaw > enemyPower
+	return fPowerAllyRaw / fPowerEnemyRaw >= 1.1
 end
 --------------------------
 
@@ -3898,20 +3897,24 @@ function J.GetArmorReducers(hero)
 	return reducedArmor
 end
 
-local killTime = 0.0
+-- max only
+local tRespawnMaxTable = { [1] = 11, [2] = 10, [3] = 9, [4] = 8 }
+local fKillTime = 0.0
+local nRoshanDeaths, nDeathCap = 0, 4
 function J.IsRoshanAlive()
-	if GetRoshanKillTime() > killTime
-    then
-        killTime = GetRoshanKillTime()
+	local fRoshanKillTime = GetRoshanKillTime()
+
+	if fRoshanKillTime == 0 then return true end
+
+	if fRoshanKillTime > fKillTime then
+        fKillTime = fRoshanKillTime
+		nRoshanDeaths = nRoshanDeaths + 1
     end
 
-    if GetRoshanKillTime() == 0
-	or GameTime() - killTime > (J.IsModeTurbo() and (6 * 60) or (11 * 60))
-    then
-        return true
-    end
+	local fRespawnTime = tRespawnMaxTable[Min(nRoshanDeaths, nDeathCap)] * 60
+	if J.IsModeTurbo() then fRespawnTime = fRespawnTime / 2 end
 
-    return false
+    return (GameTime() - fKillTime) > fRespawnTime
 end
 
 function J.HasEnoughDPSForRoshan(heroes)
@@ -4457,7 +4460,7 @@ end
 
 function J.IsDoingTormentor(bot)
 	-- return bot:GetActiveMode() == BOT_MODE_SIDE_SHOP
-	return bot:GetActiveMode() == BOT_MODE_ASSEMBLE_WITH_HUMANS
+	return bot:GetActiveMode() == BOT_MODE_ASSEMBLE_WITH_HUMANS and not bot:HasModifier('modifier_miniboss_alleviation_active')
 end
 
 function J.IsLocationInChrono(loc)
@@ -4559,6 +4562,17 @@ end
 -- for team only
 function J.IsMeepoClone(hero)
 	if hero:GetUnitName() ~= 'npc_dota_hero_meepo' then return false end
+
+	-- since script init hasn't populated GetTeamMember
+	local pos, nIndex = J.GetPosition(hero), -1
+	if     pos == 1 then nIndex = 3
+	elseif pos == 2 then nIndex = 1
+	elseif pos == 3 then nIndex = 2
+	elseif pos == 4 then nIndex = 5
+	elseif pos == 5 then nIndex = 4
+	end
+
+	if nIndex ~= -1 then if GetTeamMember(nIndex) == nil then return false end end
 
 	for i = 1, 5 do
 		local member = GetTeamMember(i)
@@ -4769,8 +4783,8 @@ function J.GetTotalEstimatedDamageToTarget(tUnitList, hTarget, fDuration)
 					bCurrentlyAvailable = false
 				end
 
-				local eta = (GetUnitToUnitDistance(unit, hTarget) - unit:GetAttackRange()) / unit:GetCurrentMovementSpeed()
-				dmg = dmg + unit:GetEstimatedDamageToTarget(bCurrentlyAvailable, hTarget, fDuration - eta, DAMAGE_TYPE_ALL)
+				local fReachFrac = Clamp((fDuration - (GetUnitToUnitDistance(unit, hTarget) - unit:GetAttackRange()) / unit:GetCurrentMovementSpeed()) / fDuration, 0, 1)
+				dmg = dmg + unit:GetEstimatedDamageToTarget(bCurrentlyAvailable, hTarget, fDuration, DAMAGE_TYPE_ALL) * fReachFrac
 			end
 		end
 	end
@@ -5877,36 +5891,36 @@ function J.IsUnitTargetedByTower(hUnit, bEnemyTeam)
 	return false
 end
 
+local hBuildingList = {
+	[LANE_TOP] = {
+		{name = 'tower', 	type = TOWER_TOP_1},
+		{name = 'tower', 	type = TOWER_TOP_2},
+		{name = 'tower', 	type = TOWER_TOP_3},
+		{name = 'barracks', type = BARRACKS_TOP_MELEE},
+		{name = 'barracks', type = BARRACKS_TOP_RANGED},
+		{name = 'tower', 	type = TOWER_BASE_1},
+		{name = 'tower', 	type = TOWER_BASE_2},
+	},
+	[LANE_MID] = {
+		{name = 'tower', 	type = TOWER_MID_1},
+		{name = 'tower', 	type = TOWER_MID_2},
+		{name = 'tower', 	type = TOWER_MID_3},
+		{name = 'barracks', type = BARRACKS_MID_MELEE},
+		{name = 'barracks', type = BARRACKS_MID_RANGED},
+		{name = 'tower', 	type = TOWER_BASE_1},
+		{name = 'tower', 	type = TOWER_BASE_2},
+	},
+	[LANE_BOT] = {
+		{name = 'tower', 	type = TOWER_BOT_1},
+		{name = 'tower', 	type = TOWER_BOT_2},
+		{name = 'tower', 	type = TOWER_BOT_3},
+		{name = 'barracks', type = BARRACKS_BOT_MELEE},
+		{name = 'barracks', type = BARRACKS_BOT_RANGED},
+		{name = 'tower', 	type = TOWER_BASE_1},
+		{name = 'tower', 	type = TOWER_BASE_2},
+	},
+}
 function J.GetFurthestBuildingAlongLane(nTeam, nLane)
-	local hBuildingList = {
-		[LANE_TOP] = {
-			{name = 'tower', 	type = TOWER_TOP_1},
-			{name = 'tower', 	type = TOWER_TOP_2},
-			{name = 'tower', 	type = TOWER_TOP_3},
-			{name = 'barracks', type = BARRACKS_TOP_MELEE},
-			{name = 'barracks', type = BARRACKS_TOP_RANGED},
-			{name = 'tower', 	type = TOWER_BASE_1},
-			{name = 'tower', 	type = TOWER_BASE_2},
-		},
-		[LANE_MID] = {
-			{name = 'tower', 	type = TOWER_MID_1},
-			{name = 'tower', 	type = TOWER_MID_2},
-			{name = 'tower', 	type = TOWER_MID_3},
-			{name = 'barracks', type = BARRACKS_MID_MELEE},
-			{name = 'barracks', type = BARRACKS_MID_RANGED},
-			{name = 'tower', 	type = TOWER_BASE_1},
-			{name = 'tower', 	type = TOWER_BASE_2},
-		},
-		[LANE_BOT] = {
-			{name = 'tower', 	type = TOWER_BOT_1},
-			{name = 'tower', 	type = TOWER_BOT_2},
-			{name = 'tower', 	type = TOWER_BOT_3},
-			{name = 'barracks', type = BARRACKS_BOT_MELEE},
-			{name = 'barracks', type = BARRACKS_BOT_RANGED},
-			{name = 'tower', 	type = TOWER_BASE_1},
-			{name = 'tower', 	type = TOWER_BASE_2},
-		},
-	}
 
 	for _, b in pairs(hBuildingList[nLane]) do
 		local building = nil

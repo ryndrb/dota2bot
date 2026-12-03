@@ -357,6 +357,9 @@ function U.IsMinionWithNoSkill(unit)
 		or unit_name == "npc_dota_neutral_forest_troll_berserker"
 		or unit_name == "npc_dota_neutral_harpy_scout"
 		or unit_name == "npc_dota_neutral_black_drake"
+		or unit_name == "npc_dota_neutral_eimermole"
+		or unit_name == "npc_dota_neutral_odobenus_footman"
+		or unit_name == "npc_dota_neutral_ogre_seal_pup"
 		or unit_name == "npc_dota_dark_troll_warlord_skeleton_warrior"
 		or unit_name == "npc_dota_necronomicon_warrior_1"
 		or unit_name == "npc_dota_necronomicon_warrior_2"
@@ -395,6 +398,10 @@ function U.IsMinionWithSkill(unit)
 		or unit_name == "npc_dota_neutral_forest_troll_high_priest"
 		or unit_name == "npc_dota_neutral_harpy_storm"
 		or unit_name == "npc_dota_neutral_black_dragon"
+		or unit_name == "npc_dota_neutral_radigull"
+		or unit_name == "npc_dota_neutral_eimermole_foreman"
+		or unit_name == "npc_dota_neutral_odobenus_frostmage"
+		or unit_name == "npc_dota_neutral_ogre_seal"
 		or unit_name == "npc_dota_necronomicon_archer_1"
 		or unit_name == "npc_dota_necronomicon_archer_2"
 		or unit_name == "npc_dota_necronomicon_archer_3"
@@ -407,6 +414,7 @@ function U.IsMinionWithSkill(unit)
 		or unit_name == "npc_dota_neutral_ancient_frog"
 		or unit_name == "npc_dota_neutral_ice_shaman"
 		or unit_name == "npc_dota_chen_zealot_goodguys"
+		or unit_name == "npc_dota_beastmaster_thunderhide"
 end
 
 function U.IsFrozeSigil(unit)

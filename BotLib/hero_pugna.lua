@@ -110,15 +110,16 @@ local HeroBuild = {
 				"item_tranquil_boots",
 				"item_magic_wand",
 				"item_glimmer_cape",--
-				"item_aether_lens",
 				"item_ancient_janggo",
 				"item_ultimate_scepter",
+				"item_cyclone",
 				"item_boots_of_bearing",--
 				"item_aghanims_shard",
 				"item_black_king_bar",--
 				"item_lotus_orb",--
-				"item_wind_waker",--
+				"item_sheepstick",--
 				"item_ultimate_scepter_2",
+				"item_wind_waker",--
 				"item_moon_shard",
 			},
             ['sell_list'] = {
@@ -149,15 +150,16 @@ local HeroBuild = {
 				"item_arcane_boots",
 				"item_magic_wand",
 				"item_glimmer_cape",--
-				"item_aether_lens",
 				"item_mekansm",
 				"item_ultimate_scepter",
+				"item_cyclone",
 				"item_guardian_greaves",--
 				"item_aghanims_shard",
 				"item_black_king_bar",--
 				"item_lotus_orb",--
-				"item_wind_waker",--
+				"item_sheepstick",--
 				"item_ultimate_scepter_2",
+				"item_wind_waker",--
 				"item_moon_shard",
 			},
             ['sell_list'] = {
@@ -215,6 +217,8 @@ local bAttacking = false
 local botTarget, botHP
 local nAllyHeroes, nEnemyHeroes
 
+local netherBlast = { castTimeLast = 0, castLocation = nil }
+
 function X.SkillsComplement()
 	bot = GetBot()
 
@@ -245,7 +249,7 @@ function X.SkillsComplement()
 	Decrepify = bot:GetAbilityByName('pugna_decrepify')
 	NetherWard = bot:GetAbilityByName('pugna_nether_ward')
 
-	if not (LifeDrain and LifeDrain:IsTrained() and LifeDrain:IsChanneling()) then
+	if not (LifeDrain and LifeDrain:IsTrained() and LifeDrain:IsChanneling()) then -- only once, other spells more valuable with savant
 		LifeDrainDesire, LifeDrainTarget = X.ConsiderLifeDrain()
 		if LifeDrainDesire > 0 then
 			bot:Action_UseAbilityOnEntity(LifeDrain, LifeDrainTarget)
@@ -261,7 +265,22 @@ function X.SkillsComplement()
 
 	NetherBlastDesire, NetherBlastLocation = X.ConsiderNetherBlast()
 	if NetherBlastDesire > 0 then
-		bot:Action_UseAbilityOnLocation(NetherBlast, NetherBlastLocation)
+
+		local fCastPoint = NetherBlast:GetCastPoint()
+		local fBlastDelay = NetherBlast:GetSpecialValueFloat('delay')
+		local nRadius = NetherBlast:GetSpecialValueInt('radius')
+
+		if DotaTime() < netherBlast.castTimeLast then
+			if J.GetDistance(netherBlast.castLocation, NetherBlastLocation) <= nRadius then
+				return
+			end
+		end
+
+		netherBlast.castTimeLast = DotaTime() + fBlastDelay + fCastPoint
+		netherBlast.castLocation = NetherBlastLocation
+
+		J.SetQueuePtToINT(bot, false)
+		bot:ActionQueue_UseAbilityOnLocation(NetherBlast, NetherBlastLocation)
 		return
 	end
 

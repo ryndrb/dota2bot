@@ -39,61 +39,25 @@ local HeroBuild = {
 				"item_magic_wand",
 				"item_power_treads",
 				"item_wraith_band",
-                "item_bfury",--
+                "item_blight_stone",
+                "item_vladmir",
                 "item_desolator",--
                 "item_black_king_bar",--
                 "item_butterfly",--
-                "item_ultimate_scepter",
-                "item_aghanims_shard",
                 "item_greater_crit",--
+                "item_ultimate_scepter",
+                "item_satanic",--
 				"item_ultimate_scepter_2",
-				"item_moon_shard",
-                "item_travel_boots_2",--
-			},
-            ['sell_list'] = {
-				"item_magic_wand", "item_butterfly",
-				"item_wraith_band", "item_ultimate_scepter",
-			},
-        },
-        [2] = {
-            ['talent'] = {
-				[1] = {
-					['t25'] = {10, 0},
-					['t20'] = {0, 10},
-					['t15'] = {0, 10},
-					['t10'] = {0, 10},
-				}
-            },
-            ['ability'] = {
-                [1] = {1,3,3,2,3,6,1,3,1,1,6,2,2,2,6},
-            },
-            ['buy_list'] = {
-				"item_tango",
-				"item_double_branches",
-				"item_quelling_blade",
-				"item_circlet",
-				"item_slippers",
-				
-				"item_magic_wand",
-				"item_power_treads",
-				"item_wraith_band",
-                "item_falcon_blade",
-                "item_desolator",--
-                "item_black_king_bar",--
-                "item_butterfly",--
-                "item_ultimate_scepter",
-                "item_greater_crit",--
                 "item_skadi",--
-				"item_ultimate_scepter_2",
                 "item_aghanims_shard",
 				"item_moon_shard",
-                "item_travel_boots_2",--
 			},
             ['sell_list'] = {
                 "item_quelling_blade", "item_black_king_bar",
-				"item_magic_wand", "item_butterfly",
-				"item_wraith_band", "item_ultimate_scepter",
-                "item_falcon_blade", "item_greater_crit",
+				"item_wraith_band", "item_butterfly",
+				"item_magic_wand", "item_greater_crit",
+                "item_vladmir", "item_satanic",
+                "item_power_treads", "item_skadi",
 			},
         },
     },
@@ -283,6 +247,13 @@ function X.SkillsComplement()
         return
     end
 
+    RaptorDanceDesire = X.ConsiderRaptorDance()
+    if RaptorDanceDesire > 0 then
+        J.SetQueuePtToINT(bot, false)
+        bot:ActionQueue_UseAbility(RaptorDance)
+        return
+    end
+
     RavensVeilDesire = X.ConsiderRavensVeil()
     if RavensVeilDesire > 0 then
         J.SetQueuePtToINT(bot, false)
@@ -318,13 +289,6 @@ function X.SkillsComplement()
     KazuraiKatanaDesire, KazuraiKatanaTarget = X.ConsiderKazuraiKatana()
     if KazuraiKatanaDesire > 0 then
         bot:Action_UseAbilityOnEntity(KazuraiKatana, KazuraiKatanaTarget)
-        return
-    end
-
-    RaptorDanceDesire = X.ConsiderRaptorDance()
-    if RaptorDanceDesire > 0 then
-        J.SetQueuePtToINT(bot, false)
-        bot:ActionQueue_UseAbility(RaptorDance)
         return
     end
 
@@ -816,6 +780,10 @@ function X.ConsiderRaptorDance()
                     count = count + 1
                 end
             end
+
+            if count >= 2 or botHP < 0.4 then
+                return BOT_ACTION_DESIRE_HIGH
+            end
         end
     end
 
@@ -1143,7 +1111,7 @@ function X.GetBestGrapplingTargetTowardsLocation(nCastRange, vTargetLocation, nM
             local nAngle = J.GetAngleFromDotProduct(dot)
             local nBotTreeDistance = GetUnitToLocationDistance(bot, vTreeLocation)
 
-            if nAngle <= nConeAngle and nBotTreeDistance > nMinDistance then
+            if nAngle <= nConeAngle and nBotTreeDistance > nMinDistance and J.GetDistance(vTreeLocation, J.GetTeamFountain()) > 3200 then
                 local nBotTargetDistance = GetUnitToLocationDistance(bot, vTargetLocation)
                 local nTreeTargetDistance = J.GetDistance(vTreeLocation, vTargetLocation)
                 if nTreeTargetDistance < nBotTargetDistance and nBotTreeDistance > bestTargetDistance then
