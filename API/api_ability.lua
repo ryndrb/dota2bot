@@ -13,7 +13,7 @@ function CDOTABaseAbility_BotScript:GetCastRange() -- wasn't giving the added ra
         local nCastRange = self:GetSpecialValueInt('AbilityCastRange')
 
         if bot then
-            for i = 0, 7 do
+            for i = 0, 35 do
                 local hAbility = bot:GetAbilityInSlot(i)
                 if hAbility and hAbility:IsTrained() then
                     local sAbilityName = hAbility:GetName()
