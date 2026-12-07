@@ -290,7 +290,7 @@ function X.SkillsComplement()
         return
     end
 
-    if DevourAbility1:GetName() ~= 'doom_bringer_empty1' or DevourAbility2:GetName() ~= 'doom_bringer_empty2' then
+    if (DevourAbility1 and DevourAbility1:GetName() ~= 'doom_bringer_empty1') or (DevourAbility2 and DevourAbility2:GetName() ~= 'doom_bringer_empty2') then
         DoomCreepSpell.Think(bot, bot)
     end
 

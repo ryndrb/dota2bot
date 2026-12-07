@@ -187,7 +187,7 @@ function X.GetDesire(hUnit)
                     local nInRangeAlly_ = J.GetAlliesNearLoc(unit:GetLocation(), 1200)
                     local nInRangeEnemy_ = J.GetEnemiesNearLoc(unit:GetLocation(), 1200)
                     local nDamage = J.GetTotalEstimatedDamageToTarget(nInRangeEnemy_, bot, 8.0)
-                    if (J.IsInRange(bot, unit, botAttackRange + 400) and nDamage > botHealth and #nInRangeAlly_ >= #nInRangeEnemy_)
+                    if (J.IsInRange(bot, unit, botAttackRange + 400) and nDamage * 1.1 < botHealth and #nInRangeAlly_ >= #nInRangeEnemy_)
                     or (J.IsInRange(bot, unit, 1600) and #nInRangeEnemy_ == 0)
                     then
                         return BOT_MODE_DESIRE_ABSOLUTE
@@ -445,8 +445,11 @@ end
 
 function X.IsOutsideTowerRange(hUnit, nUnitList)
     for _, unit in pairs(nUnitList) do
-        if J.IsValidBuilding(unit) and unit:IsTower() and J.IsInRange(hUnit, unit, 900) then
-            return false
+        if J.IsValidBuilding(unit) and unit:IsTower() then
+            local vAttackPosition = J.VectorTowards(bot:GetLocation(), hUnit:GetLocation(), GetUnitToUnitDistance(bot, hUnit) - bot:GetAttackRange())
+            if GetUnitToLocationDistance(unit, vAttackPosition) <= 900 then
+                return false
+            end
         end
     end
     return true

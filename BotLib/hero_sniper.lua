@@ -370,7 +370,7 @@ function X.ConsiderShrapnel()
 				local enemyHeroLocation = enemyHero:GetLocation()
 				local nLocationAoE = bot:FindAoELocation(true, true, enemyHeroLocation, 0, nRadius, 0, 0)
 				if J.CanCastOnNonMagicImmune(enemyHero) or nLocationAoE.count >= 2 then
-					if not X.IsShrapnelCastedHere(enemyHeroLocation, nRadius) then
+					if not X.IsShrapnelCastedHere(enemyHeroLocation, nRadius, nDuration) then
 						return BOT_ACTION_DESIRE_HIGH, enemyHeroLocation
 					end
 				end
@@ -392,7 +392,7 @@ function X.ConsiderShrapnel()
                 if (nLocationAoE.count >= 4 and not bHasFarmingItem)
 				or (nLocationAoE.count >= 5)
 				then
-					if not X.IsShrapnelCastedHere(nLocationAoE.targetloc, nRadius) then
+					if not X.IsShrapnelCastedHere(nLocationAoE.targetloc, nRadius, nDuration) then
 						return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
 					end
                 end
@@ -411,7 +411,7 @@ function X.ConsiderShrapnel()
                 if (nLocationAoE.count >= 4)
 				or (nLocationAoE.count >= 3 and string.find(creep:GetUnitName(), 'upgraded'))
 				then
-					if not X.IsShrapnelCastedHere(nLocationAoE.targetloc, nRadius) then
+					if not X.IsShrapnelCastedHere(nLocationAoE.targetloc, nRadius, nDuration) then
 						return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
 					end
                 end
@@ -431,7 +431,7 @@ function X.ConsiderShrapnel()
                 or (nLocationAoE.count >= 2 and creep:IsAncientCreep())
                 or (nLocationAoE.count >= 1 and not J.CanKillTarget(creep, bot:GetAttackDamage() * 5, DAMAGE_TYPE_PHYSICAL))
                 then
-					if not X.IsShrapnelCastedHere(nLocationAoE.targetloc, nRadius) then
+					if not X.IsShrapnelCastedHere(nLocationAoE.targetloc, nRadius, nDuration) then
 						return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
 					end
                 end
@@ -473,7 +473,7 @@ function X.ConsiderShrapnel()
 		and J.IsInRange(bot, botTarget, botAttackRange)
 		and J.CanCastOnNonMagicImmune(botTarget)
 		and not botTarget:HasModifier('modifier_sniper_shrapnel_slow')
-		and not X.IsShrapnelCastedHere(botTarget:GetLocation(), nRadius)
+		and not X.IsShrapnelCastedHere(botTarget:GetLocation(), nRadius, nDuration)
 		and bAttacking
 		and fManaAfter > fManaThreshold1
 		then
@@ -485,7 +485,7 @@ function X.ConsiderShrapnel()
 		if J.IsTormentor(botTarget)
 		and J.IsInRange(bot, botTarget, botAttackRange)
 		and not botTarget:HasModifier('modifier_sniper_shrapnel_slow')
-		and not X.IsShrapnelCastedHere(botTarget:GetLocation(), nRadius)
+		and not X.IsShrapnelCastedHere(botTarget:GetLocation(), nRadius, nDuration)
 		and bAttacking
 		and fManaAfter > fManaThreshold1
 		then

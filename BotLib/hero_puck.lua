@@ -70,7 +70,8 @@ local HeroBuild = {
             ['sell_list'] = {
                 "item_magic_wand", "item_cyclone",
                 "item_null_talisman", "item_black_king_bar",
-                "item_bottle", "item_black_king_bar",
+                "item_bottle", "item_ultimate_scepter",
+                "item_bottle", "item_mjollnir",
             },
         },
     },

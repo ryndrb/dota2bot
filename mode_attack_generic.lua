@@ -478,7 +478,7 @@ function IsThereDyingCreepNearby()
     local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps(Min(botAttackRange + 300, 1600), true)
     for _, creep in pairs(nEnemyLaneCreeps) do
         if J.IsValid(creep) and J.CanBeAttacked(creep) then
-            if creep:GetHealth() < (botAttackDamage + botAttackDamage / 2) then
+            if creep:GetHealth() < (bot:GetAttackDamage() + bot:GetAttackDamage() / 2) then
                 return true
             end
         end

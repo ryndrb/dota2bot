@@ -374,6 +374,7 @@ function X.ConsiderSprout()
             and not enemyHero:HasModifier('modifier_hoodwink_scurry_active')
             and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
             and not enemyHero:HasModifier('modifier_item_spider_legs_active')
+            and enemyHero:FindItemSlot('item_giants_ring') < 0
             then
                 local enemyHeroDamage = enemyHero:GetEstimatedDamageToTarget(false, bot, 5.0, DAMAGE_TYPE_ALL)
                 if enemyHeroDamage > hTargetDamage then
@@ -398,6 +399,7 @@ function X.ConsiderSprout()
         and not botTarget:HasModifier('modifier_hoodwink_scurry_active')
         and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
         and not botTarget:HasModifier('modifier_item_spider_legs_active')
+        and botTarget:FindItemSlot('item_giants_ring') < 0
         then
             return BOT_ACTION_DESIRE_HIGH, botTarget, true
         end
@@ -415,6 +417,7 @@ function X.ConsiderSprout()
             and not enemyHero:HasModifier('modifier_broodmother_spin_web')
             and not enemyHero:HasModifier('modifier_hoodwink_scurry_active')
             and not enemyHero:HasModifier('modifier_item_spider_legs_active')
+            and enemyHero:FindItemSlot('item_giants_ring') < 0
             and bot:WasRecentlyDamagedByHero(enemyHero, 2.0)
             then
                 return BOT_ACTION_DESIRE_HIGH, enemyHero, true

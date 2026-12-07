@@ -18,6 +18,12 @@ function CDOTABaseAbility_BotScript:GetCastRange() -- wasn't giving the added ra
                 if hAbility and hAbility:IsTrained() then
                     local sAbilityName = hAbility:GetName()
 
+                    if sAbilityName == 'dragon_knight_elder_dragon_form' then
+                        if bot:HasModifier('modifier_dragon_knight_dragon_form') and not self:IsItem() then
+                            nCastRange = nCastRange + hAbility:GetSpecialValueInt('bonus_ability_cast_range')
+                        end
+                    end
+
                     if sAbilityName == 'keeper_of_the_light_spirit_form' then
                         if bot:HasModifier('modifier_keeper_of_the_light_spirit_form') then
                             nCastRange = nCastRange + hAbility:GetSpecialValueInt('cast_range')
