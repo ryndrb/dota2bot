@@ -948,7 +948,7 @@ function X.ConsiderChakram()
 		then
 			local eta = (GetUnitToUnitDistance(bot, enemyHero) / nSpeed) + nCastPoint
 			local vLocation = J.GetCorrectLoc(enemyHero, eta)
-			if J.WillKillTarget(enemyHero, nDamage, DAMAGE_TYPE_PURE) and GetUnitToLocationDistance(bot, vLocation) <= nCastRange then
+			if J.WillKillTarget(enemyHero, nDamage, DAMAGE_TYPE_PURE, eta) and GetUnitToLocationDistance(bot, vLocation) <= nCastRange then
 				return BOT_ACTION_DESIRE_HIGH, vLocation, eta
 			end
 		end
